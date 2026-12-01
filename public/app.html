@@ -1093,6 +1093,44 @@
   .digest-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:14px; }
   .digest-empty { color:var(--text-dim); font-size:13px; padding:16px 2px; }
 
+  /* Digest lens bar: where the posts come from, how they're ranked, what they're about */
+  .lb { display:flex; align-items:center; gap:8px; overflow-x:auto; scrollbar-width:none; padding:2px 2px 6px; margin:0 -2px 8px; }
+  .lb::-webkit-scrollbar { display:none; }
+  .lb-group { display:flex; align-items:center; gap:8px; flex:none; }
+  .lb-topics { margin-top:-2px; }
+  @media (min-width: 641px) { .lb-topics { overflow:visible; } .lb-topics .lb-group { flex-wrap:wrap; flex:1; } }
+  .lb-topics .lb-btn, .lb-topics .lb-add { min-height:34px; border-radius:10px; font-size:13.5px; }
+  .lb-topics .lb-tp { min-height:30px; }
+  .lb-div { flex:none; width:1px; height:24px; background:var(--border-strong); margin:0 4px; }
+  .lb-scope { position:relative; flex:none; display:flex; align-items:center; }
+  .lb-scope select { appearance:none; -webkit-appearance:none; min-height:40px; padding:0 34px 0 14px; border-radius:12px; border:1px solid var(--border); background:var(--surface); color:var(--text); font:inherit; font-size:14px; font-weight:600; cursor:pointer; }
+  .lb-scope select:hover { border-color:var(--border-strong); }
+  .lb-caret { position:absolute; right:11px; width:15px; height:15px; color:var(--text-dim); pointer-events:none; }
+  .lb-btn { display:inline-flex; align-items:center; gap:8px; flex:none; min-height:40px; padding:0 13px 0 7px; border-radius:12px; border:1px solid var(--border); background:var(--bg-soft); color:var(--text-mid); font:inherit; font-size:14px; font-weight:500; white-space:nowrap; cursor:pointer; transition:border-color .15s, background .15s, color .15s; }
+  .lb-btn.plain { padding-left:13px; }
+  .lb-btn:hover { color:var(--text); border-color:var(--border-strong); }
+  .lb-btn[aria-pressed="true"] { background:var(--surface); color:var(--text); border-color:var(--text); box-shadow:0 1px 2px rgba(15,23,42,.08); }
+  .lb-btn:focus-visible, .lb-scope select:focus-visible, .lb-add input:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .lb-ic { --ic:var(--accent); display:grid; place-items:center; width:26px; height:26px; border-radius:50%; color:var(--ic); background:color-mix(in srgb, var(--ic) 14%, transparent); }
+  .lb-ic svg { width:15px; height:15px; }
+  .lb-ic.mix { --ic:#2563eb; } .lb-ic.jumps { --ic:#7c3aed; } .lb-ic.radar { --ic:#ea580c; } .lb-ic.reach { --ic:#d97706; }
+  html[data-theme="dark"] .lb-ic.mix { --ic:#60a5fa; } html[data-theme="dark"] .lb-ic.jumps { --ic:#a78bfa; } html[data-theme="dark"] .lb-ic.radar { --ic:#fb923c; } html[data-theme="dark"] .lb-ic.reach { --ic:#fbbf24; }
+  .lb-n { font-family:'Geist Mono',monospace; font-size:12px; color:var(--text-dim); }
+  .lb-btn.mine { padding-right:6px; }
+  .lb-tp { display:inline-flex; align-items:center; gap:8px; min-height:36px; padding:0; border:0; background:none; color:inherit; font:inherit; cursor:pointer; }
+  .lb-tp:focus-visible, .lb-x:focus-visible { outline:2px solid var(--accent); outline-offset:2px; border-radius:6px; }
+  .lb-x { border:0; background:none; cursor:pointer; }
+  .lb-x { display:grid; place-items:center; width:24px; height:24px; margin-left:2px; border-radius:7px; color:var(--text-dim); }
+  .lb-x:hover { background:var(--bg-soft); color:var(--text); }
+  .lb-x svg { width:13px; height:13px; }
+  .lb-add { flex:none; display:inline-flex; align-items:center; gap:6px; min-height:40px; padding:0 12px; border:1px dashed var(--border-strong); border-radius:12px; background:none; color:var(--text-mid); font:inherit; font-size:14px; cursor:pointer; white-space:nowrap; }
+  .lb-add:hover { color:var(--text); border-color:var(--text-dim); }
+  .lb-add input { width:150px; border:0; background:none; color:var(--text); font:inherit; font-size:14px; padding:0; }
+  .lb-note { font-size:14px; line-height:1.55; color:var(--text-mid); margin:4px 0 14px; }
+  .lb-note b { color:var(--text); font-weight:600; }
+  .lb-note button { border:0; background:none; padding:0 0 0 6px; color:var(--accent); font:inherit; font-size:14px; cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
+  @media (max-width: 640px) { .lb-btn, .lb-add, .lb-scope select { min-height:44px; } }
+
   /* CANVAS — Eden-style intelligent canvas */
   .canvas-toolbar { display:flex; align-items:center; gap:10px; margin-bottom:14px; flex-wrap:wrap; }
   .canvas-toolbar .btn-ghost.active { color:var(--accent); border-color:var(--accent); }
@@ -1593,12 +1631,19 @@
 
       <!-- DIGEST — Eden-style weekly "strategist sweep" of the breakout posts in your niche -->
       <div class="view" data-view="digest">
-        <div class="filters" id="digest-filters">
-          <button class="filter active" data-digestcat="all">All</button>
-          <button class="filter" data-digestcat="founders">Founders</button>
-          <button class="filter" data-digestcat="writers">Writers</button>
-          <button class="filter" data-digestcat="creators">Creators</button>
+        <div class="lb" role="toolbar" aria-label="Filter breakout posts">
+          <label class="lb-scope">
+            <span class="visually-hidden">Show posts from</span>
+            <select id="lb-scope"><!-- options rendered by JS --></select>
+            <svg class="lb-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </label>
+          <span class="lb-div" aria-hidden="true"></span>
+          <div class="lb-group" id="lb-lenses"><!-- lenses rendered by JS --></div>
         </div>
+        <div class="lb lb-topics" role="toolbar" aria-label="Filter by topic">
+          <div class="lb-group" id="lb-topics"><!-- topics rendered by JS --></div>
+        </div>
+        <p class="lb-note" id="lb-note" aria-live="polite"></p>
         <div id="digest-body"><!-- rendered by JS --></div>
       </div>
 
@@ -3767,7 +3812,7 @@
           ${mult ? `<span class="dc-mult ${tier}" title="This post did ${mult} times what ${escapeHtml(i.name)} usually gets"><b>${mult}×</b> their average</span>` : ''}
           ${isFresh(i) ? '<span class="dc-chip new">New</span>' : ''}
           ${pct && pct <= 10 ? `<span class="dc-chip" title="Top ${pct}% of the posts in your feed, ranked by outlier multiple">Top ${pct}%</span>` : ''}
-          ${topic ? `<button type="button" class="dc-chip topic" onclick="setDiscTopic('${topic.id}')" title="More posts about ${topic.name.toLowerCase()}">${topic.name}</button>` : ''}
+          ${topic ? `<button type="button" class="dc-chip topic" onclick="${opts.topicFn || 'setDiscTopic'}('${topic.id}')" title="More posts about ${topic.name.toLowerCase()}">${topic.name}</button>` : ''}
           ${stats ? `<span class="dc-nums">${stats}</span>` : ''}
         </div>` : ''}
         ${reuse ? `<button type="button" class="dc-reuse" onclick="openDecoder('${safeId}')" title="See how this post is built"><span>Reusable line</span><code>${hookSlots(reuse)}</code></button>` : ''}
@@ -3816,14 +3861,14 @@
     toastTimer = setTimeout(() => { el.hidden = true; }, 6000);
   }
   window.hidePost = function (id) {
-    hiddenPosts.add(id); saveHidden(); renderDiscover();
+    hiddenPosts.add(id); saveHidden(); renderDiscover(); renderDigest();
     discToast(`Hidden from your feed. <button type="button" onclick="unhidePost('${escapeHtml(id)}')">Undo</button>`);
   };
   window.unhidePost = function (id) {
-    hiddenPosts.delete(id); saveHidden(); renderDiscover();
+    hiddenPosts.delete(id); saveHidden(); renderDiscover(); renderDigest();
     document.getElementById('dx-toast').hidden = true;
   };
-  window.showHiddenPosts = function () { hiddenPosts.clear(); saveHidden(); renderDiscover(); };
+  window.showHiddenPosts = function () { hiddenPosts.clear(); saveHidden(); renderDiscover(); renderDigest(); };
   window.setDiscTopic = function (id) {
     discTopic = discTopic === id ? null : id;
     renderDiscover();
@@ -4139,7 +4184,6 @@
   // Heuristic + zero-cost: reads the same outliers already loaded for Discover,
   // no extra API call. The "throughline" is pattern-matched, not AI-generated —
   // consistent with Scripts (template-based, no AI) elsewhere in this app.
-  let digestFilter = 'all';
 
   function outlierMultiple(tag) {
     const m = /(\d+(?:\.\d+)?)\s*[x×]/i.exec(tag || '');
@@ -4162,33 +4206,168 @@
 
   function digestCard(i) { return ideaCard(i); }
 
-  function renderDigest() {
-    const body = document.getElementById('digest-body');
-    if (!body) return;
-    const cats = digestFilter === 'all' ? ['founders', 'writers', 'creators'] : [digestFilter];
-    const sections = cats.map(cat => {
-      const items = SEED_IDEAS
-        .filter(i => i.cat === cat)
-        .slice()
-        .sort((a, b) => outlierMultiple(b.tag) - outlierMultiple(a.tag))
-        .slice(0, 3);
-      if (!items.length) return '';
-      return `
-        <div class="digest-section">
-          <div class="digest-section-head"><h3>${escapeHtml(cat)}</h3><span>Top ${items.length} this week</span></div>
-          <div class="digest-throughline">${escapeHtml(digestThroughline(items))}</div>
-          <div class="digest-grid">${items.map(digestCard).join('')}</div>
-        </div>`;
-    }).join('');
-    body.innerHTML = sections || `<div class="digest-empty">No outliers in this category yet.</div>`;
+  // ─── Digest lens bar ───
+  // One bar answers three questions: where the posts come from (scope), how
+  // they're ranked (lens) and what they're about (topic). Topics include the
+  // ones a person tracks themselves, matched against the post text.
+  const LB_LENSES = [
+    { id: 'mix',   name: 'Today’s mix',     note: 'A new order every day, with fresh posts first.', icon: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>' },
+    { id: 'jumps', name: 'Biggest jumps',   note: 'Ranked by how far each post beat its creator’s own average.', icon: '<path d="m3 17 6-6 4 4 8-8"/><path d="M14 7h7v7"/>' },
+    { id: 'radar', name: 'Under the radar', note: '5× or more from posts under a million views: big wins from smaller accounts.', icon: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>' },
+    { id: 'reach', name: 'Most reach',      note: 'The most views overall.', icon: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>' },
+  ];
+  const LB_KEY = 'sona-lb';
+  const LB_TOPICS_KEY = 'sona-lb-topics';
+  const lbRead = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (_) { return d; } };
+  const lbWrite = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
+  const _lbSaved = lbRead(LB_KEY, {});
+  let lbScope = typeof _lbSaved.scope === 'string' ? _lbSaved.scope : 'all';
+  let lbLens = LB_LENSES.some(l => l.id === _lbSaved.lens) ? _lbSaved.lens : 'jumps';
+  let lbTopic = null;      // { kind: 'tp' | 'my', id }
+  let lbAdding = false;
+  let myTopics = lbRead(LB_TOPICS_KEY, []).filter(t => typeof t === 'string' && t.trim()).slice(0, 8);
+  const lbSave = () => lbWrite(LB_KEY, { scope: lbScope, lens: lbLens });
+
+  function lbInScope(i) {
+    if (lbScope === 'all') return true;
+    const [kind, v] = lbScope.split(':');
+    if (kind === 'cat') return i.cat === v;
+    if (kind === 'plat') return (platformOf(i.handle) || {}).cls === v;
+    return true;
+  }
+  function lbHay(i) {
+    return [i.text, i.name, i.decoded && i.decoded.pattern, i.decoded && i.decoded.hook].filter(Boolean).join(' ').toLowerCase();
+  }
+  function lbMatchesTopic(i, t) {
+    if (!t) return true;
+    if (t.kind === 'tp') return topicsOf(i).some(tp => tp.id === t.id);
+    // Light stemming, so "hooks" also finds "hook" and "pricing" finds "price".
+    const stem = (w) => { const r = w.replace(/(ing|ies|es|s)$/, ''); return r.length >= 4 ? r : w; };
+    return t.id.toLowerCase().split(/\s+/).filter(Boolean).every(w => lbHay(i).includes(stem(w)));
+  }
+  function lbRank(list) {
+    if (lbLens === 'jumps') return [...list].sort((a, b) => multOf(b) - multOf(a));
+    if (lbLens === 'reach') return [...list].sort((a, b) => viewsOf(b) - viewsOf(a));
+    if (lbLens === 'radar') return list.filter(i => multOf(i) >= 5 && viewsOf(i) < 1e6).sort((a, b) => multOf(b) - multOf(a));
+    return dailyOrder(list);
   }
 
-  document.querySelectorAll('.filter[data-digestcat]').forEach(btn => btn.addEventListener('click', () => {
-    document.querySelectorAll('.filter[data-digestcat]').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    digestFilter = btn.dataset.digestcat;
+  const LB_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  const LB_PLUS = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+
+  function renderLensBar(visible) {
+    // Scope: niches, then the platforms the feed actually has.
+    const sel = document.getElementById('lb-scope');
+    if (sel) {
+      const cats = [['founders', 'Founders'], ['writers', 'Writers'], ['creators', 'Creators']].filter(([c]) => visible.some(i => i.cat === c));
+      const plats = Object.values(PLATFORMS).filter(p => visible.some(i => platformOf(i.handle) === p));
+      if (lbScope !== 'all' && ![...cats.map(([c]) => 'cat:' + c), ...plats.map(p => 'plat:' + p.cls)].includes(lbScope)) lbScope = 'all';
+      const opt = (v, label) => `<option value="${v}"${lbScope === v ? ' selected' : ''}>${label}</option>`;
+      sel.innerHTML = opt('all', 'All posts')
+        + `<optgroup label="Niche">${cats.map(([c, n]) => opt('cat:' + c, n)).join('')}</optgroup>`
+        + (plats.length > 1 ? `<optgroup label="Platform">${plats.map(p => opt('plat:' + p.cls, 'On ' + p.name)).join('')}</optgroup>` : '');
+    }
+    const scoped = visible.filter(lbInScope);
+    const inTopic = scoped.filter(i => lbMatchesTopic(i, lbTopic));
+
+    document.getElementById('lb-lenses').innerHTML = LB_LENSES.map(l => {
+      const on = lbLens === l.id;
+      const saved = lbLens; lbLens = l.id; const n = lbRank(inTopic).length; lbLens = saved;
+      return `<button type="button" class="lb-btn" data-lens="${l.id}" aria-pressed="${on}" title="${escapeHtml(l.note)}"><span class="lb-ic ${l.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${l.icon}</svg></span>${l.name}<span class="lb-n">${n}</span></button>`;
+    }).join('');
+
+    const ranked = lbRank(scoped);
+    const isOn = (kind, id) => Boolean(lbTopic && lbTopic.kind === kind && lbTopic.id === id);
+    const mine = myTopics.map(t => {
+      const n = ranked.filter(i => lbMatchesTopic(i, { kind: 'my', id: t })).length;
+      const safe = escapeHtml(t);
+      return `<span class="lb-btn plain mine" role="group" aria-label="Your topic: ${safe}">
+        <button type="button" class="lb-tp" data-my="${safe}" aria-pressed="${isOn('my', t)}">${safe}<span class="lb-n">${n}</span></button>
+        <button type="button" class="lb-x" data-unmy="${safe}" aria-label="Stop tracking ${safe}" title="Stop tracking">${LB_X}</button>
+      </span>`;
+    }).join('');
+    const built = TOPICS.map(tp => ({ tp, n: ranked.filter(i => topicsOf(i).includes(tp)).length }))
+      .filter(x => x.n > 0 || isOn('tp', x.tp.id)).sort((a, b) => b.n - a.n)
+      .map(x => `<button type="button" class="lb-btn plain" data-tp="${x.tp.id}" aria-pressed="${isOn('tp', x.tp.id)}">${x.tp.name}<span class="lb-n">${x.n}</span></button>`).join('');
+    const add = lbAdding
+      ? `<form class="lb-add" id="lb-add-form">${LB_PLUS}<label class="visually-hidden" for="lb-add-input">Topic to track</label><input id="lb-add-input" maxlength="40" placeholder="pricing, AI, hiring…" autocomplete="off"></form>`
+      : (myTopics.length < 8 ? `<button type="button" class="lb-add" id="lb-add-btn">${LB_PLUS}Track a topic</button>` : '');
+    document.getElementById('lb-topics').innerHTML = mine + built + add;
+    // Mine-topic chips mark their outer pill when pressed.
+    document.querySelectorAll('#lb-topics .lb-btn.mine').forEach(el => {
+      el.setAttribute('aria-pressed', el.querySelector('.lb-tp').getAttribute('aria-pressed'));
+    });
+    if (lbAdding) setTimeout(() => { const f = document.getElementById('lb-add-input'); if (f) f.focus(); }, 0);
+  }
+
+  function renderDigest() {
+    const body = document.getElementById('digest-body');
+    if (!body || !document.getElementById('lb-lenses')) return;
+    const visible = SEED_IDEAS.filter(i => !hiddenPosts.has(i.id));
+    renderLensBar(visible);
+    const items = lbRank(visible.filter(lbInScope).filter(i => lbMatchesTopic(i, lbTopic)));
+    const lens = LB_LENSES.find(l => l.id === lbLens);
+    const topicLabel = !lbTopic ? '' : lbTopic.kind === 'my' ? `“${escapeHtml(lbTopic.id)}”` : (TOPICS.find(t => t.id === lbTopic.id) || {}).name.toLowerCase();
+    const filtered = lbScope !== 'all' || lbTopic;
+    const tail = (filtered ? '<button type="button" onclick="resetDigest()">Clear filters</button>' : '')
+      + (hiddenPosts.size ? `<button type="button" onclick="showHiddenPosts()">Show ${hiddenPosts.size} hidden</button>` : '');
+    document.getElementById('lb-note').innerHTML =
+      `<b>${items.length} post${items.length === 1 ? '' : 's'}${topicLabel ? ' about ' + topicLabel : ''}.</b> ${escapeHtml(lens.note)}${tail}`;
+    if (!items.length) {
+      body.innerHTML = `<div class="digest-empty">${lbTopic && lbTopic.kind === 'my'
+        ? `None of the posts here mention ${topicLabel} yet. Try another lens, or widen the scope to all posts.`
+        : 'No posts match these filters.'} <button type="button" class="dx-reset" onclick="resetDigest()">Clear filters</button></div>`;
+      return;
+    }
+    body.innerHTML = `<div class="digest-throughline"><b>What the top posts share:</b> ${escapeHtml(digestThroughline(items.slice(0, 3)))}</div>
+      <div class="disc-grid">${items.map(i => ideaCard(i, { hide: true, topicFn: 'setDigestTopic' })).join('')}</div>`;
+  }
+
+  window.resetDigest = function () { lbScope = 'all'; lbTopic = null; lbSave(); renderDigest(); };
+  window.setDigestTopic = function (id) {
+    lbTopic = lbTopic && lbTopic.kind === 'tp' && lbTopic.id === id ? null : { kind: 'tp', id };
     renderDigest();
-  }));
+    const v = document.querySelector('.view[data-view="digest"]');
+    if (v) v.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
+
+  document.getElementById('lb-scope').addEventListener('change', (e) => { lbScope = e.target.value; lbSave(); renderDigest(); });
+  document.getElementById('lb-lenses').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-lens]');
+    if (!b) return;
+    lbLens = b.dataset.lens; lbSave(); renderDigest();
+  });
+  const lbTopicsEl = document.getElementById('lb-topics');
+  lbTopicsEl.addEventListener('click', (e) => {
+    const un = e.target.closest('[data-unmy]');
+    if (un) {
+      const t = un.dataset.unmy;
+      myTopics = myTopics.filter(x => x !== t); lbWrite(LB_TOPICS_KEY, myTopics);
+      if (lbTopic && lbTopic.kind === 'my' && lbTopic.id === t) lbTopic = null;
+      renderDigest(); return;
+    }
+    const my = e.target.closest('[data-my]');
+    if (my) { const t = my.dataset.my; lbTopic = lbTopic && lbTopic.kind === 'my' && lbTopic.id === t ? null : { kind: 'my', id: t }; renderDigest(); return; }
+    const tp = e.target.closest('[data-tp]');
+    if (tp) { window.setDigestTopic(tp.dataset.tp); return; }
+    if (e.target.closest('#lb-add-btn')) { lbAdding = true; renderDigest(); }
+  });
+  lbTopicsEl.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = (document.getElementById('lb-add-input').value || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    lbAdding = false;
+    if (v && !myTopics.some(t => t.toLowerCase() === v.toLowerCase())) {
+      myTopics = [v, ...myTopics].slice(0, 8); lbWrite(LB_TOPICS_KEY, myTopics);
+      lbTopic = { kind: 'my', id: v };
+    }
+    renderDigest();
+  });
+  lbTopicsEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && lbAdding) { lbAdding = false; renderDigest(); const b = document.getElementById('lb-add-btn'); if (b) b.focus(); }
+  });
+  lbTopicsEl.addEventListener('focusout', (e) => {
+    if (lbAdding && e.target.id === 'lb-add-input' && !e.target.value.trim()) setTimeout(() => { if (lbAdding) { lbAdding = false; renderDigest(); } }, 120);
+  });
 
   // ─── CANVAS — Eden-style board: drag notes + saved ideas, connect the ones that belong together ───
   const CANVAS_W = 2200, CANVAS_H = 1500, NODE_W = 230;
@@ -4390,7 +4569,7 @@
     const titles = {
       library:['Library', 'Everything you\'ve kept, in one place'],
       discover:['Discover','Lessons from Greek and Roman philosophers'],
-      digest:['Digest', 'This week’s breakout posts, by niche'],
+      digest:['Digest', 'Breakout posts, ranked and filtered your way'],
       studio:['Drafts', drafts.length ? `${drafts.length} draft${drafts.length===1?'':'s'}` : 'Start a draft'],
       lists:['My lists', lists.length ? `${lists.length} list${lists.length===1?'':'s'}` : 'No lists'],
       scripts:['Scripts','Three formats from your product and audience'],
