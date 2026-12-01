@@ -22,6 +22,9 @@
 //   POST same + x-admin-key             → writes
 //   GET  with a Vercel Cron bearer      → writes (the daily run)
 //
+// Runs daily at 06:00 UTC (vercel.json). New posts are upserted; ingested
+// posts first seen over 45 days ago are pruned.
+//
 // Env: ADMIN_KEY gates manual writes, CRON_SECRET the scheduled one,
 // INGEST_HANDLES / INGEST_SUBSTACKS configure the daily run.
 
@@ -152,13 +155,18 @@ async function collect(handle, minMultiple) {
 async function collectSubstack(pub, minMultiple) {
   const name = String(pub).trim().replace(/^@/, '').replace(/\.substack\.com$/, '');
   const url = `https://${encodeURIComponent(name)}.substack.com/api/v1/archive?sort=new&limit=24`;
-  const posts = JSON.parse(await get(url));
-  if (!Array.isArray(posts) || !posts.length) {
+  // The archive used to be a bare array; it is now { posts, nextCursor }.
+  // Accept both, so the next format change fails loudly rather than silently.
+  const data = JSON.parse(await get(url));
+  const posts = Array.isArray(data) ? data : (data && Array.isArray(data.posts) ? data.posts : null);
+  if (!posts) throw new Error(`Unexpected archive format from ${name}`);
+  if (!posts.length) {
     return { handle: '@' + name, author: name, baseline: 0, considered: 0, rows: [] };
   }
 
   const byline = (posts[0].publishedBylines || [])[0] || {};
-  const author = byline.name || name;
+  // Substack's own publication posts without a personal byline.
+  const author = byline.name || (name === 'on' ? 'On Substack' : name);
   const baseline = median(posts.map((p) => p.reaction_count || 0));
 
   const rows = posts
@@ -216,14 +224,22 @@ export default async function handler(req, res) {
   // lennysnewsletter and thebrowser (no archive JSON), every / stratechery /
   // creatorscience (1-2 posts, so the median is the post itself and every
   // multiple comes out 1.0x — a baseline of one is not a baseline).
-  const DEFAULT_SUBSTACKS = 'thedankoe,oneusefulthing,platformer,noahpinion,astralcodexten,thegeneralist';
+  // Rechecked 2 Dec 2026: each returns 24 recent posts with reaction counts.
+  // Weighted towards writers who teach newsletter growth, since Sona's readers
+  // are mostly Substack writers.
+  const DEFAULT_SUBSTACKS = [
+    'on', 'thedankoe', 'oneusefulthing', 'noahpinion', 'kyla', 'platformer',
+    'astralcodexten', 'thegeneralist', 'notboring', 'garbageday', 'slowboring',
+    'writebuildscale', 'natalieoneill', 'pubstacksuccess', 'mattgiaro',
+    'wanderwealth', 'taylinsimmonds', 'buildtolaunch', 'sahilbloom',
+  ].join(',');
   const rawSubs =
     req.query.substacks ||
     (req.body && req.body.substacks) ||
     process.env.INGEST_SUBSTACKS ||
     DEFAULT_SUBSTACKS;
   const substacks = (Array.isArray(rawSubs) ? rawSubs : String(rawSubs).split(','))
-    .map((h) => String(h).trim()).filter(Boolean).slice(0, 20);
+    .map((h) => String(h).trim()).filter(Boolean).slice(0, 30);
 
   if (!handles.length) {
     return res.status(400).json({
@@ -243,7 +259,7 @@ export default async function handler(req, res) {
   //
   // Batched rather than one big Promise.all: forty simultaneous requests to
   // YouTube is a good way to start getting rate-limited or blocked.
-  const CONCURRENCY = 6;
+  const CONCURRENCY = 8;
   const results = [];
   const failed = [];
 
@@ -333,5 +349,24 @@ export default async function handler(req, res) {
   const { error } = await supabase.from('outliers').upsert(rows, { onConflict: 'id' });
   if (error) return res.status(500).json({ error: 'Write failed: ' + error.message });
 
-  return res.status(200).json({ written: rows.length, mode, minMultiple, failed });
+  // Keep the feed fresh and the table small: drop ingested posts first seen
+  // over 45 days ago, unless today's run still found them (a post still in a
+  // source's recent list would otherwise come back next day marked as new).
+  // Hand-curated rows have other id prefixes and are never touched.
+  let pruned = 0;
+  try {
+    const cutoff = new Date(Date.now() - 45 * 864e5).toISOString();
+    const keep = new Set(rows.map((r) => r.id));
+    const { data: old } = await supabase.from('outliers').select('id')
+      .lt('captured_at', cutoff).or('id.like.yt\\_%,id.like.sub\\_%').limit(500);
+    const stale = (old || []).map((r) => r.id).filter((id) => !keep.has(id));
+    if (stale.length) {
+      const { error: delErr } = await supabase.from('outliers').delete().in('id', stale);
+      if (!delErr) pruned = stale.length;
+    }
+  } catch (e) {
+    console.warn('[Ingest] prune skipped:', e.message);
+  }
+
+  return res.status(200).json({ written: rows.length, pruned, mode, minMultiple, failed });
 }
