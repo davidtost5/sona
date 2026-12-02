@@ -15,83 +15,100 @@
 <title>Start free with Sona</title>
 <link rel="canonical" href="https://buildwithsona.com/signin">
 <style>
-  /* Two steps, one field each: email, then the code. Everything hangs off one
-     left edge, from the logo to the fine print, over the cursor-lit grid. */
-  body { min-height: 100dvh; display: flex; flex-direction: column; padding: 24px clamp(20px, 7vw, 96px) 24px; }
+  /* One idea, borrowed and made ours: the email is the page. A large,
+     open line you write on, like the first line of a draft, centred under
+     the Stoa mark, with one button. Then six cells for the code. */
+  body { min-height: 100dvh; display: flex; flex-direction: column; padding: 20px clamp(16px, 5vw, 48px) 22px; }
   .grid { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
-  .brand { align-self: flex-start; display: inline-flex; align-items: center; gap: 9px; min-height: 40px; text-decoration: none; color: var(--ink); font-family: var(--word); font-weight: 600; font-size: 17px; letter-spacing: -.02em; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .brand { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; text-decoration: none; color: var(--ink); font-family: var(--word); font-weight: 600; font-size: 17px; letter-spacing: -.02em; }
   .brand img { width: 26px; height: 26px; }
+  .back { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; color: var(--ink-3); text-decoration: none; }
+  .back:hover { color: var(--ink); }
 
-  main { flex: 1; display: flex; flex-direction: column; justify-content: center; width: 100%; max-width: 520px; padding: 40px 0; }
-  h1 { font-size: clamp(2.5rem, 6vw, 3.75rem); line-height: 1.02; letter-spacing: -.04em; }
+  main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; max-width: 560px; margin: 0 auto; padding: 48px 0; text-align: center; }
+  .step { width: 100%; display: flex; flex-direction: column; align-items: center; }
   .step[hidden] { display: none; }
-  .step { animation: step-in .32s var(--ease-out, ease-out); }
-  @keyframes step-in { from { opacity: 0; transform: translateY(6px); } }
+  .step { animation: step-in .36s var(--ease-out, ease-out); }
+  @keyframes step-in { from { opacity: 0; transform: translateY(8px); } }
 
-  label.field { display: block; margin: 36px 0 8px; font-size: 14px; font-weight: 500; color: var(--ink-2); }
+  .mark { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 18px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line-2), var(--shadow-float); margin-bottom: 28px; }
+  .mark img { width: 34px; height: 34px; }
+  h1 { font-size: clamp(2.2rem, 5.4vw, 3.4rem); line-height: 1.04; letter-spacing: -.04em; text-wrap: balance; }
+  .sub { margin-top: 14px; max-width: 40ch; font-size: 16.5px; line-height: 1.55; color: var(--ink-2); text-wrap: pretty; }
 
-  /* The email and its button are one object. */
-  .bar { display: flex; align-items: center; gap: 6px; padding: 6px; border-radius: 16px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line-2), var(--shadow-float); transition: box-shadow .2s ease; }
-  .bar:focus-within { box-shadow: inset 0 0 0 1.5px var(--accent), 0 0 0 4px var(--accent-wash); }
-  .bar.bad { box-shadow: inset 0 0 0 1.5px #dc2626, 0 0 0 4px rgba(220,38,38,.1); }
-  .bar input { flex: 1; min-width: 0; height: 48px; padding: 0 12px; border: 0; outline: 0; background: transparent; font: inherit; font-size: 17px; letter-spacing: -.01em; color: var(--ink); }
-  .bar input::placeholder { color: var(--ink-3); }
-  .bar .btn { flex: none; min-height: 48px; border-radius: 11px; }
+  /* The writing line: big type, no box, a rule that lights up as you type. */
+  .line { position: relative; width: 100%; max-width: 480px; margin-top: 44px; }
+  .line input { display: block; width: 100%; height: 64px; padding: 0 4px; border: 0; outline: 0; background: transparent; font: inherit; font-family: var(--word); font-size: clamp(1.6rem, 5vw, 2.35rem); font-weight: 500; letter-spacing: -.03em; text-align: center; color: var(--ink); caret-color: var(--accent); }
+  .line input::placeholder { color: var(--ink-3); opacity: .55; }
+  .line::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--line-2); }
+  .line::before { content: ""; position: absolute; left: 50%; right: 50%; bottom: 0; height: 2px; background: var(--accent); transition: left .35s var(--ease-out, ease-out), right .35s var(--ease-out, ease-out); z-index: 1; }
+  .line:focus-within::before { left: 0; right: 0; }
+  .line.bad::before { left: 0; right: 0; background: #dc2626; }
+  .line input:focus-visible { outline: none; }
 
-  /* The code: one real input (so paste and phone autofill work), drawn as six cells. */
-  .code { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; max-width: 420px; }
-  .cell { display: grid; place-items: center; height: 64px; border-radius: 12px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line-2); font-family: var(--mono); font-size: 26px; font-weight: 500; color: var(--ink); transition: box-shadow .15s ease; }
+  .go { width: 100%; max-width: 480px; min-height: 54px; margin-top: 24px; border-radius: 14px; font-size: 16px; justify-content: center; }
+  .alt { margin-top: 14px; font-size: 14px; color: var(--ink-3); }
+
+  /* The code: one real input (paste and phone autofill work), drawn as six cells. */
+  .code { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; width: 100%; max-width: 440px; margin-top: 40px; }
+  .cell { display: grid; place-items: center; height: 72px; border-radius: 14px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line-2); font-family: var(--mono); font-size: 30px; font-weight: 500; color: var(--ink); transition: box-shadow .15s ease, transform .15s ease; }
   .cell.on { box-shadow: inset 0 0 0 1.5px var(--accent), 0 0 0 4px var(--accent-wash); }
   .code.bad .cell { box-shadow: inset 0 0 0 1.5px #dc2626; }
   .code.busy .cell { opacity: .55; }
   .code input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; font-size: 16px; caret-color: transparent; cursor: text; }
 
-  .msg { min-height: 22px; margin-top: 10px; font-size: 14px; line-height: 1.5; color: #b91c1c; }
+  .msg { min-height: 22px; margin-top: 12px; font-size: 14px; line-height: 1.5; color: #b91c1c; }
   html[data-theme="dark"] .msg { color: #fca5a5; }
-  .fine { margin-top: 6px; max-width: 46ch; font-size: 13.5px; line-height: 1.6; color: var(--ink-3); }
+  .fine { margin-top: 10px; max-width: 44ch; font-size: 13px; line-height: 1.6; color: var(--ink-3); }
   .fine a { color: var(--ink-2); }
-  .acts { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 8px; font-size: 14px; }
-  .acts button { min-height: 32px; padding: 0; border: 0; background: none; font: inherit; color: var(--ink); font-weight: 500; text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 4px; cursor: pointer; }
+  .acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; margin-top: 8px; font-size: 14px; }
+  .acts button { min-height: 40px; padding: 0; border: 0; background: none; font: inherit; color: var(--ink); font-weight: 500; text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 4px; cursor: pointer; }
   .acts button[disabled] { color: var(--ink-3); text-decoration: none; cursor: default; }
-  .sent { margin-top: 36px; font-size: 16px; color: var(--ink-2); overflow-wrap: anywhere; }
-  .sent b { color: var(--ink); font-weight: 600; }
-  #clerk-captcha:not(:empty) { margin-top: 14px; }
+  .sub b { color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
+  #clerk-captcha:not(:empty) { margin-top: 16px; }
 
-  .foot { display: flex; gap: 18px; font-size: 13px; }
+  .foot { display: flex; justify-content: center; gap: 20px; font-size: 13px; }
   .foot a { color: var(--ink-3); }
 
-  @media (prefers-reduced-motion: reduce) { .step { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .step { animation: none; } .line::before { transition: none; } }
   @media (max-width: 480px) {
-    .bar { flex-direction: column; align-items: stretch; }
-    .bar .btn { width: 100%; }
-    .cell { height: 54px; font-size: 22px; }
+    .mark { width: 56px; height: 56px; margin-bottom: 22px; }
+    .cell { height: 58px; font-size: 24px; }
     .code { gap: 6px; }
+    .line { margin-top: 34px; }
   }
 </style>
 </head>
 <body>
 <canvas class="grid" data-dots aria-hidden="true"></canvas>
-<a class="brand" href="/"><img src="/logo.svg?v=2" alt="" width="26" height="26">Sona</a>
+<header class="top">
+  <a class="brand" href="/"><img src="/logo.svg?v=2" alt="" width="26" height="26">Sona</a>
+  <a class="back" href="/">Back to the site</a>
+</header>
 
 <main>
   <form class="step" id="s-email" novalidate>
-    <h1 id="title">Start free.<br><span class="tone">Just your email.</span></h1>
-    <label class="field" for="email">Email</label>
-    <div class="bar" id="bar">
+    <span class="mark" aria-hidden="true"><img src="/logo.svg?v=2" alt="" width="34" height="34"></span>
+    <h1 id="title">Your studio is<br><span class="tone">one email away.</span></h1>
+    <p class="sub" id="lede">New or coming back, it&rsquo;s the same step: type your email and we&rsquo;ll send you a 6-digit code. No password to remember.</p>
+    <div class="line" id="bar">
+      <label class="visually-hidden" for="email">Email</label>
       <input id="email" type="email" name="email" placeholder="you@email.com" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" autofocus aria-describedby="email-msg">
-      <button class="btn btn-go" type="submit" id="go">Continue</button>
     </div>
-    <div id="clerk-captcha"></div>
     <p class="msg" id="email-msg" role="alert"></p>
-    <p class="fine">We’ll email you a 6-digit code. No password. By continuing you confirm you’re 16 or older and agree to the <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy Policy</a>.</p>
+    <div id="clerk-captcha"></div>
+    <button class="btn btn-go go" type="submit" id="go">Continue</button>
+    <p class="fine">By continuing you confirm you&rsquo;re 16 or older and agree to the <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy Policy</a>.</p>
   </form>
 
   <form class="step" id="s-code" novalidate hidden>
-    <h1>Check your email.<br><span class="tone">Enter the code.</span></h1>
-    <p class="sent">Sent to <b id="sent-to"></b></p>
-    <label class="field" for="code" style="margin-top:16px">6-digit code</label>
+    <span class="mark" aria-hidden="true"><img src="/logo.svg?v=2" alt="" width="34" height="34"></span>
+    <h1>Check your inbox.</h1>
+    <p class="sub">We sent a 6-digit code to <b id="sent-to"></b>. It works for 10 minutes.</p>
     <div class="code" id="code-wrap">
       <span class="cell" aria-hidden="true"></span><span class="cell" aria-hidden="true"></span><span class="cell" aria-hidden="true"></span><span class="cell" aria-hidden="true"></span><span class="cell" aria-hidden="true"></span><span class="cell" aria-hidden="true"></span>
+      <label class="visually-hidden" for="code">6-digit code</label>
       <input id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-describedby="code-msg">
     </div>
     <p class="msg" id="code-msg" role="alert"></p>
@@ -123,7 +140,7 @@
   var next = samePath(params.get('next'));
 
   if (params.get('new') !== '1') {
-    $('title').innerHTML = 'Welcome back.<br><span class="tone">Just your email.</span>';
+    $('title').innerHTML = 'Welcome back.<br><span class="tone">One email away.</span>';
     document.title = 'Sign in to Sona';
   }
 
