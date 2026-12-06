@@ -1433,6 +1433,89 @@
   .field label small { font-size:12px; font-weight:400; color:var(--text-dim); margin-left:4px; }
   .chip[hidden] { display:none; }
   .pb-clean svg, .creator-stats svg { width:13px; height:13px; vertical-align:-2px; margin-right:3px; }
+
+  /* ═══ Soft keys: one control language for the whole studio ═══
+     A soft grey room with whiter panels. Every control is quiet at rest,
+     takes a light fill on hover, and becomes a raised white key when it is
+     the selected one: elevation says "this is on". Colour is kept for data
+     (multiples), live state and focus. Neutral greys replace the old slate. */
+  :root {
+    --bg:#f3f3f2; --bg-soft:#fafaf9; --surface:#ffffff;
+    --border:#e4e4e1; --border-strong:#d3d3cf;
+    --text:#1c1c1e; --text-mid:#4f4f55; --text-dim:#6b6b70;
+    --key-top:#2f2f31; --key-bot:#19191b; --key-ink:#fff; --hx-box:#ececea;
+    --shadow-sm:0 1px 2px rgba(17,17,17,.06);
+    --hover:#e9e9e7; --chip:#ebebe9;
+    --raise:0 0 0 1px var(--border-strong), 0 1px 2px rgba(17,17,17,.08), 0 3px 8px -4px rgba(17,17,17,.10);
+    --r-key:12px;
+  }
+  html[data-theme="dark"] {
+    --bg:#141414; --bg-soft:#1b1b1b; --surface:#262626;
+    --border:#2a2a2a; --border-strong:#3b3b3b;
+    --text:#f4f4f5; --text-mid:#c9c9cd; --text-dim:#9b9ba1;
+    --key-top:#ffffff; --key-bot:#e6e6e6; --key-ink:#141414; --hx-box:#1f1f1f;
+    --shadow-sm:0 1px 2px rgba(0,0,0,.5);
+    --hover:#222222; --chip:#232323;
+    --raise:0 0 0 1px var(--border-strong), 0 1px 2px rgba(0,0,0,.5);
+  }
+
+  /* The room: one soft light falling from the top left. */
+  .main { background:radial-gradient(1100px 540px at 16% -14%, rgba(255,255,255,.9), rgba(255,255,255,0) 62%), var(--bg); }
+  html[data-theme="dark"] .main { background:radial-gradient(1100px 540px at 16% -14%, rgba(255,255,255,.04), rgba(255,255,255,0) 62%), var(--bg); }
+  .topbar { border-bottom-color:transparent; }
+
+  /* Sidebar: same room, bigger rows, the current page is a raised key. */
+  @media (min-width: 881px) { .side { background:var(--bg); padding:16px 12px; } }
+  @media (max-width: 880px) { .side { background:var(--bg); } }
+  @media (min-width: 769px) { .nav-item { min-height:38px; padding:0 10px; gap:11px; font-size:14px; } }
+  .nav-item { border-radius:var(--r-key); color:var(--text-mid); }
+  .nav-item svg { width:18px; height:18px; opacity:1; stroke-width:1.7; }
+  .nav-item:hover { background:var(--hover); color:var(--text); }
+  .nav-item.active { background:var(--surface); color:var(--text); font-weight:500; box-shadow:var(--raise); }
+  .section-label { font-size:12.5px; padding:0 10px; }
+  .cmd-trigger:hover, .side-search:hover { background:var(--hover); }
+
+  /* Main actions: a solid key. Secondary: a raised white key. */
+  .btn { min-height:40px; padding:0 18px; justify-content:center; border-radius:var(--r-key); box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 1px 2px rgba(0,0,0,.18), 0 2px 6px -2px rgba(0,0,0,.16); }
+  .btn:hover { transform:none; filter:brightness(1.12); }
+  .btn:active { filter:brightness(.96); }
+  html[data-theme="dark"] .btn:hover { filter:brightness(.95); }
+  .btn-ghost { background:var(--surface); color:var(--text); border:0; box-shadow:var(--raise); }
+  .btn-ghost:hover { background:var(--surface); filter:none; box-shadow:0 0 0 1px var(--text-dim), 0 1px 2px rgba(17,17,17,.08); }
+
+  /* Chips, filters and tabs: quiet, hover fill, raised when selected. */
+  .filter, .list-chip { display:inline-flex; align-items:center; gap:6px; min-height:34px; padding:0 13px; border:1px solid transparent; border-radius:11px; background:transparent; color:var(--text-mid); font-size:13px; font-weight:500; }
+  .list-chip { min-height:38px; padding:0 14px; font-size:14px; }
+  .filter:hover, .list-chip:hover { background:var(--hover); color:var(--text); border-color:transparent; }
+  .filter.active, .filter[aria-pressed="true"], .list-chip.active { background:var(--surface); color:var(--text); border-color:transparent; box-shadow:var(--raise); }
+  .list-chip.new { border:1px dashed var(--border-strong); background:none; color:var(--text-dim); }
+  .sort-tabs { background:var(--chip); border:0; border-radius:var(--r-key); padding:3px; }
+  .sort-tab { min-height:32px; border-radius:9px; font-size:13px; font-weight:500; }
+  .sort-tab.active { background:var(--surface); box-shadow:0 0 0 1px var(--border), 0 1px 2px rgba(17,17,17,.08); }
+  .time-select { border-radius:var(--r-key); }
+
+  /* Digest lens bar and Home lists, same rules. */
+  .lb-btn { border-color:var(--border); background:transparent; }
+  .lb-btn:hover { background:var(--hover); border-color:var(--border); }
+  .lb-btn[aria-pressed="true"] { background:var(--surface); border-color:transparent; color:var(--text); box-shadow:var(--raise); }
+  .lb-scope select, .hm-sort-btn, .lb-refresh { background:var(--chip); border:0; box-shadow:none; border-radius:var(--r-key); }
+  .lb-scope select:hover, .hm-sort-btn:hover, .lb-refresh:hover { background:var(--hover); }
+  .hm-tab { border-radius:var(--r-key); }
+  .hm-tab:hover { background:var(--hover); }
+  .hm-tab[aria-selected="true"] { box-shadow:var(--raise); }
+  .hm-act:hover, .hm-gear:hover { background:var(--hover); }
+
+  /* Card buttons: soft keys that lift on hover; Saved keeps its blue. */
+  .disc-action { border-radius:10px; }
+  .dc-actions .disc-action { min-height:38px; border-radius:11px; }
+  .dc-actions .disc-action:not(.saved) { background:var(--chip); border-color:transparent; color:var(--text); }
+  .dc-actions .disc-action:not(.saved):hover { background:var(--surface); border-color:transparent; color:var(--text); box-shadow:var(--raise); }
+  .disc-card { border-radius:18px; box-shadow:0 1px 2px rgba(17,17,17,.04); }
+  .disc-card:hover { transform:none; }
+
+  /* One focus ring for every key. */
+  :is(.btn, .filter, .list-chip, .sort-tab, .nav-item, .disc-action, .lb-btn, .hm-tab, .hm-act, .hm-sort-btn, .cmd-trigger, .side-search):focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  @media (prefers-reduced-motion: reduce) { .btn, .nav-item, .filter { transition:none; } }
 </style>
 <script src="/lessons.js?v=20261112a"></script>
 <script src="local-decode.js?v=20260830a"></script>
