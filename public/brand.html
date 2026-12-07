@@ -1021,7 +1021,7 @@
 </script>
 <script src="data.js" defer></script>
 <script>
-  // Lazy load Sona Auth & Supabase
+  // Lazy load Clerk sign-in
   window.SonaAuth = window.SonaAuth || {
     _queue: [],
     openLogin: function () { window.location.href = '/signin'; },
@@ -1036,23 +1036,10 @@
     window.loadAuthScripts = function() {
       if (window.__authScriptsLoaded) return;
       window.__authScriptsLoaded = true;
-      const authScript = document.createElement('script');
-      // Versioned URL. A response cached under the old max-age=86400 keeps that
-      // lifetime and will not revalidate, so browsers that loaded auth.js before
-      // the header fix stay on a stale copy for up to a day — which is exactly how
-      // a fixed auth modal kept rendering empty. A new URL sidesteps the cache
-      // entirely. Bump this string whenever auth.js changes.
-      authScript.src = "auth.js?v=20261002a";
-      authScript.async = false;
-      document.head.appendChild(authScript);
-
-      // Clerk layer, loaded after auth.js so it can capture the Supabase
-      // implementation and delegate to it while CLERK_PUBLISHABLE_KEY is unset.
-      // Injected scripts run as soon as each downloads unless async is false;
-      // async = false makes them run in insertion order, so this always runs second.
+      // Versioned URL so a cached copy never outlives a change.
+      // Bump this string whenever clerk-auth.js changes.
       const clerkScript = document.createElement('script');
-      clerkScript.src = "clerk-auth.js?v=20261108a";
-      clerkScript.async = false;
+      clerkScript.src = "clerk-auth.js?v=20261207a";
       document.head.appendChild(clerkScript);
     };
 
@@ -1061,10 +1048,6 @@
     try {
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
-        if (key && key.startsWith('sb-') && key.endsWith('-auth-token')) {
-          hasSession = true;
-          break;
-        }
         if (key && key.indexOf('clerk') !== -1) {
           hasSession = true;
           break;

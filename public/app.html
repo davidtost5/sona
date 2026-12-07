@@ -2760,13 +2760,13 @@
         // auth.jwt()->>'sub'. Supabase's own auth methods are unavailable on
         // that client by design — the two session sources would conflict.
         //
-        // app.html has its own inline gate and never loaded auth.js, so
+        // app.html has its own inline gate and does not load site.js, so
         // clerk-auth.js is pulled in here and awaited before the gate runs.
         if (!window.SonaAuth || !window.SonaAuth.requireUser) {
           step = 'loading sign-in';
           await withTimeout(new Promise((resolve, reject) => {
             const s = document.createElement('script');
-            s.src = 'clerk-auth.js?v=20261108a';
+            s.src = 'clerk-auth.js?v=20261207a';
             s.onload = resolve;
             s.onerror = () => reject(new Error('clerk-auth.js failed to load'));
             document.head.appendChild(s);
