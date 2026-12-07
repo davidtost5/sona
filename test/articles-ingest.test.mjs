@@ -46,7 +46,8 @@ chk('bare name becomes a substack host', normHost('alexanderomance') === 'alexan
 chk('URLs are reduced to the host', normHost('https://www.noorman.blog/p/how-to') === 'www.noorman.blog');
 chk('custom domain wins', pubHost({ subdomain: 'noorman', custom_domain: 'www.noorman.blog' }) === 'www.noorman.blog');
 chk('junk is refused', normHost('evil.com/<script>') === 'evil.com' && normHost('a b') === '');
-chk('both example publications are seeds', SEED_HOSTS.includes('alexanderomance.substack.com') && SEED_HOSTS.includes('www.noorman.blog'));
+const seedSet = new Set(SEED_HOSTS);
+chk('both example publications are seeds', seedSet.has('alexanderomance.substack.com') && seedSet.has('www.noorman.blog'));
 
 // ─── A fake Supabase: enough of the query builder for runArticles ───
 function fakeDb() {
