@@ -31,6 +31,26 @@ const rf = B.reformat('Most people post daily. But one great note a week wins. H
 check('reformat puts hook on its own line', rf.split('\n')[0] === 'Most people post daily.' && rf.split('\n')[1] === '');
 check('endings offers 2-4 questions', B.endings(TOP[2]).length >= 2 && B.endings(TOP[2]).length <= 4);
 
+// Free rewriter: no model, only the writer's own lines.
+const MESSY = 'So I just published a new post about how I think about productivity and the systems I tried over the years. Most productivity systems fail because they were built for someone else. I tried 14 of them in 3 years. Only one stuck. Check it out https://x.substack.com/p/a #productivity';
+const vs = B.rewrite(MESSY, { playbook: { bannedPhrases: 'stuck' } });
+check('rewrite returns one version per goal', vs.map(v => v.goal).join() === 'likes,restacks,comments,subscribers');
+check('rewrite leads with the strongest line', vs[0].text.startsWith('Most productivity systems fail'));
+check('rewrite drops link, hashtag and announcement', vs.every(v => !/https?:|#productivity|just published/i.test(v.text)));
+check('every rewrite beats the original score', vs.filter(v => v.goal !== 'restacks').every(v => v.score > B.score(MESSY).score));
+check('comments version ends on a question', /\?$/.test(vs[2].text));
+check('rewrite invents no numbers', vs.every(v => (v.text.match(/\d+/g) || []).every(n => MESSY.includes(n))));
+check('playbook never-say list is flagged', vs[0].banned.includes('stuck'));
+check('topic is picked from the note', B.topicOf(MESSY) === 'productivity systems');
+const hooks = B.hookOptions(MESSY, { playbook: { hookPatterns: 'Your [topic] has seasons too.' } });
+check('playbook hooks come first and are filled', hooks[0].move === 'From your Playbook' && hooks[0].frame === 'Your productivity systems has seasons too.');
+
+// Articles
+const weakA = B.scoreArticle({ title: 'Some thoughts', subtitle: '', body: 'Subscribe now\n\nI have been thinking about trees lately and wanted to share.' });
+const strongA = B.scoreArticle({ title: 'I Built an AI Team With Grok Bot in 3 Prompts', subtitle: 'One chief of staff and three bots, step by step', body: 'In 1988, a young doctor asked 10 people in a nursing home to lift heavy weights.' });
+check(`weak article scores low (${weakA.score}) and strong high (${strongA.score})`, weakA.score < 40 && strongA.score >= 70);
+check('article returns title frames', strongA.titles.length >= 6);
+
 let failed = 0;
 for (const [label, ok] of cases) { console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}`); if (!ok) failed++; }
 if (failed) { console.error(`${failed} failed`); process.exit(1); }

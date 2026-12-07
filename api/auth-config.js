@@ -6,24 +6,7 @@
 // To enable: add SUPABASE_ANON_KEY to Vercel env vars
 // (Supabase dashboard → Project Settings → API → "anon public" key).
 
-// Also serves /api/posthog-config (vercel.json rewrites it here with
-// ?part=posthog). The two were separate functions until the Hobby plan's
-// 12-function cap needed a slot for /api/boost.
-function posthogConfig(res) {
-  const key = (process.env.POSTHOG_PROJECT_TOKEN || '').trim();
-  const host = (process.env.POSTHOG_HOST || '').trim();
-  const configured = Boolean(key && host);
-  if (!configured && process.env.VERCEL_ENV !== 'production') {
-    console.warn('POSTHOG_PROJECT_TOKEN variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once POSTHOG_PROJECT_TOKEN is configured');
-  }
-  return res.status(200).json({ key, host, configured });
-}
-
 export default function handler(req, res) {
-  if (req.query && req.query.part === 'posthog') {
-    res.setHeader('Cache-Control', 'no-store, max-age=0');
-    return posthogConfig(res);
-  }
   // Don't cache — env vars can change behind this and we need every page load
   // to see the current truth. The payload is tiny (~150 bytes), no CDN savings worth a stale-config bug.
   res.setHeader('Cache-Control', 'no-store, max-age=0');

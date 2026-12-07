@@ -19,7 +19,7 @@
     },
     {
       "source": "/api/posthog-config",
-      "destination": "/api/auth-config.js?part=posthog"
+      "destination": "/api/posthog-config.js"
     },
     {
       "source": "/api/billing-portal",
@@ -40,10 +40,6 @@
     {
       "source": "/api/clerk-webhook",
       "destination": "/api/clerk-webhook.js"
-    },
-    {
-      "source": "/api/boost",
-      "destination": "/api/boost.js"
     },
     {
       "source": "/api/ingest",
@@ -137,10 +133,5 @@
       "destination": "/",
       "permanent": true
     }
-  ],
-  "functions": {
-    "api/boost.js": {
-      "maxDuration": 60
-    }
-  }
+  ]
 }

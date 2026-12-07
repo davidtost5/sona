@@ -3,8 +3,9 @@
  * No model, no API key, no network. Zeno answers from what Sona already has:
  * the posts in the feed, the hooks library, the decode engine in
  * local-decode.js and the person's playbook. Every sentence it writes is built
- * from something it measured or looked up, so it can't make things up, and it
- * never writes a post for anyone.
+ * from something it measured or looked up, so it can't make things up. When it
+ * rewrites a note ("make this viral") it only reorders and trims the writer's
+ * own lines via note-booster.js; anything it can't know stays a [slot].
  *
  *   var zeno = SonaZeno.create({
  *     feed: () => SEED_IDEAS,               // posts: {id, name, handle, text, tag, views, cat, url, decoded?}
@@ -212,13 +213,33 @@
         lines.push('**The one change:** ' + issues[0].t);
         if (issues.length > 1) lines.push('Smaller things after that:\n' + issues.slice(1, 3).map(function (i) { return '- ' + i.t; }).join('\n'));
       }
-      lines.push('I won\'t rewrite it for you. These are the checks; the words stay yours.');
+      lines.push('Want me to rewrite it? Say “make this viral” and paste it again. I\'ll only use your own lines.');
       return { search: 'your draft', text: lines.join('\n\n'), posts: [] };
+    }
+
+    // Rewrites a pasted note with the free rules engine (note-booster.js):
+    // strongest line first, noise out, one goal per version. No model.
+    function answerBoost(text) {
+      var Bo = root.SonaBoost;
+      if (!Bo) return answerCritique(text);
+      if (!text) return { text: 'Paste the note after your question, on a new line, and I\'ll rewrite it for likes, restacks, comments and subscribers.', posts: [] };
+      var before = Bo.score(text);
+      var vs = Bo.rewrite(text, { playbook: playbook() });
+      var label = { likes: 'For likes', restacks: 'For restacks', comments: 'For comments', subscribers: 'For subscribers' };
+      var fix = before.checks.filter(function (c) { return !c.pass; }).sort(function (a, b) { return b.weight - a.weight; })[0];
+      var lines = ['Your note scores **' + before.score + '/100**.' + (fix ? ' The biggest fix: ' + fix.tip : '')];
+      vs.forEach(function (v) {
+        lines.push('**' + label[v.goal] + '** (' + v.score + '/100)\n' + v.text.split('\n').filter(Boolean).map(function (l) { return '- ' + l; }).join('\n'));
+      });
+      var hk = Bo.hookOptions(text, { playbook: playbook() })[0];
+      if (hk) lines.push('Want a different angle? Try the **' + hk.move.toLowerCase() + '** hook:\n- ' + hk.frame.replace(/\n+/g, ' '));
+      lines.push('Built from your own lines. Fill any [brackets] with something true, then post it. More options in Make it viral.');
+      return { search: 'your note', text: lines.join('\n\n'), posts: [] };
     }
 
     function answerHelp() {
       return {
-        text: 'I read Sona\'s feed and your playbook, and I can:\n\n- **Find posts** that beat their creator\'s average, by niche, topic or creator. Try “what\'s working for founders?”\n- **Suggest openings** from the hooks library. Try “three hooks about pricing”.\n- **Decode a post** you paste: the hook, the turn, where it lands and the line to reuse.\n- **Critique your draft** and name the one change that matters most.\n\nI don\'t write posts for you, and I only know what\'s in the feed (' + feed().length + ' posts right now).',
+        text: 'I read Sona\'s feed and your playbook, and I can:\n\n- **Find posts** that beat their creator\'s average, by niche, topic or creator. Try “what\'s working for founders?”\n- **Suggest openings** from the hooks library. Try “three hooks about pricing”.\n- **Decode a post** you paste: the hook, the turn, where it lands and the line to reuse.\n- **Critique your draft** and name the one change that matters most.\n- **Make a note go viral**: paste it after “make this viral” and I\'ll rewrite it for likes, restacks, comments and subscribers, from your own lines.\n\nI only know what\'s in the feed (' + feed().length + ' posts right now).',
         posts: [],
       };
     }
@@ -229,6 +250,7 @@
       var body = pasted(q);
       if (!q) return answerHelp();
       if (/^(hi|hey|hello|help|what can you do|who are you)\b/.test(lower) && q.length < 40) return answerHelp();
+      if (/\b(viral|rewrite|re-write|boost|go further|punchier|make (this|it) (better|pop|hit))\b/.test(lower)) return answerBoost(body);
       if (/\b(critique|feedback|review|improve|land harder|one change|my draft)\b/.test(lower)) return answerCritique(body);
       if (/\bdecode\b/.test(lower) || (body && body.length > 80)) return answerDecode(body || q.replace(/^decode( this)?( post)?\s*[:\-]?\s*/i, ''));
       if (/\bhooks?\b|\bopenings?\b|\bfirst lines?\b|\bhow (do|should) i (start|open)\b/.test(lower)) return answerHooks(q);

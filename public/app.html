@@ -312,6 +312,12 @@
   .dec-note { margin-top:11px; font-size:12.5px; color:var(--text-dim); min-height:17px; }
   .dec-note.err { color:#e07a7a; }
   /* Note Booster */
+  .nb-mode { margin-bottom:12px; }
+  .nb-input { width:100%; margin-bottom:9px; padding:11px 14px; border:1px solid var(--border); border-radius:10px; background:var(--bg-soft); color:var(--text); font:inherit; font-size:14px; outline:none; }
+  .nb-input:focus { border-color:var(--accent); }
+  .nb-article-fields[hidden] { display:none; }
+  .nb-frame { white-space:pre-wrap; font-size:13.5px; line-height:1.55; color:var(--text); margin:4px 0 0; }
+  .nb-frames { display:grid; gap:10px; }
   .nb-count { font-size:12.5px; color:var(--text-dim); align-self:center; font-family:'Geist Mono',monospace; }
   .nb-count.over { color:#e07a7a; }
   .nb-top { display:flex; align-items:center; gap:18px; margin-bottom:16px; }
@@ -1401,9 +1407,9 @@
 <script src="/posthog.js" defer></script>
 <script src="/lessons.js?v=20261112a"></script>
 <script src="local-decode.js?v=20260830a"></script>
-<script src="/zeno-local.js?v=20261111a"></script>
-<script src="/note-booster.js?v=20261207a"></script>
-<script src="/note-booster-ui.js?v=20261207a" defer></script>
+<script src="/zeno-local.js?v=20261207a"></script>
+<script src="/note-booster.js?v=20261207b"></script>
+<script src="/note-booster-ui.js?v=20261207b" defer></script>
 <script src="/components/zeno-orbit.js?v=20261111a" defer></script>
 <style>/* New mark (logo.svg?v=2) carries its own tile, so the old frames are switched off. */.mark-img{display:block;width:100%;height:100%}:is(.logo-mark,.lm,.hm-mark,.lc-mark,.mark):has(>.mark-img){background:none!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important}.logo>.mark-img{width:24px;height:24px}</style>
 </head>
@@ -1470,7 +1476,7 @@
       </button>
       <button class="nav-item" data-view="boost">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
-        Boost a note
+        Make it viral
       </button>
       <button class="nav-item" data-view="patterns">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
@@ -1618,7 +1624,7 @@
             <textarea id="hx-input" rows="1" placeholder="Ask about a topic or a post" spellcheck="false"></textarea>
             <button type="submit" class="zd-send" id="hx-send" disabled><span class="zd-send-t">Ask</span><kbd aria-hidden="true">↵</kbd></button>
           </form>
-          <p class="zd-foot" id="hx-foot">Zeno answers from Sona’s feed, hooks and your playbook.<span class="zd-foot-more"> It never writes your posts.</span></p>
+          <p class="zd-foot" id="hx-foot">Zeno answers from Sona’s feed, hooks and your playbook.<span class="zd-foot-more"> Rewrites use your own lines, no AI.</span></p>
 
           <section class="zd-start" id="hx-starters" aria-labelledby="zd-start-h">
             <h3 id="zd-start-h">Start with a question</h3>
@@ -1927,15 +1933,24 @@
 
       <div class="view" data-view="boost">
         <div class="dec-wrap nb-wrap">
-          <h2 class="dec-h">Make this note go further</h2>
-          <p class="dec-sub">Paste a Substack note, yours or one you saved in Eden. Sona scores it against what top notes do, shows what to fix, and can write sharper variants aimed at comments, restacks, likes or subscribers.</p>
+          <h2 class="dec-h">Make it go further</h2>
+          <p class="dec-sub">Paste a Substack note or article, yours or one you saved in Eden. Sona scores it against what top Substack writing does, shows what to fix, and rewrites it for comments, restacks, likes and subscribers. Free, on your device, no AI.</p>
+
+          <div class="filters nb-mode" role="tablist">
+            <button type="button" class="filter active" data-nbmode="note">Note</button>
+            <button type="button" class="filter" data-nbmode="article">Article</button>
+          </div>
 
           <form class="dec-form" id="nb-form">
-            <textarea id="nb-text" rows="7" placeholder="Paste the note here…" spellcheck="true" aria-label="Note text"></textarea>
+            <div class="nb-article-fields" hidden>
+              <input type="text" id="nb-title" class="nb-input" placeholder="Title" autocomplete="off" aria-label="Article title">
+              <input type="text" id="nb-subtitle" class="nb-input" placeholder="Subtitle" autocomplete="off" aria-label="Article subtitle">
+            </div>
+            <textarea id="nb-text" rows="7" placeholder="Paste the note here…" spellcheck="true" aria-label="Text"></textarea>
             <div class="dec-row">
               <span class="nb-count" id="nb-count">0 characters</span>
               <button class="btn-ghost btn" type="button" id="nb-reformat">One idea per line</button>
-              <button class="btn" type="submit" id="nb-go">Write viral variants</button>
+              <button class="btn" type="submit" id="nb-go">Rewrite it</button>
             </div>
             <p class="dec-note" id="nb-note"></p>
           </form>
@@ -2547,6 +2562,8 @@
   let drafts = [];
   let activeDraftId = null;
   let styleGuide = { hookPatterns:'', voiceRules:'', bannedPhrases:'', signatureLines:'' };
+  // Read by note-booster-ui.js (a separate script) so rewrites follow the Playbook.
+  window.sonaPlaybook = function () { return styleGuide; };
   let lists = [];           // [{ id, name, creatorIds:[], customCreators:[] }]
   let activeListId = null;
   let creatorSort = 'recent';
@@ -4713,7 +4730,7 @@
       swipe:['Idea swipe','Review and save outliers'],
       settings:['Settings','Account and workspace'],
       decode:['Decode a post','Paste anything that worked'],
-      boost:['Boost a note','Score it, fix it, then write stronger versions'],
+      boost:['Boost','Score it, fix it, rewrite it. Free, no AI'],
       home:['Home','Where you left off'],
       calendar:['Content calendar', (() => {
         const dated = drafts.filter(d => d.publishDate).length;

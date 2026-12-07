@@ -131,11 +131,8 @@ Vercel → your project → **Settings → Environment Variables**:
 | `POLAR_PORTAL_URL` | `https://polar.sh/<your-org-slug>/portal` |
 | `RESEND_API_KEY` *or* `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | Your email provider |
 | `EMAIL_FROM`, `EMAIL_REPLY_TO`, `MAIL_FROM_ADDRESS`, `MAIL_LEGAL_NAME` | Sender, reply-to, and the postal address and legal name every marketing email must carry |
-| `ANTHROPIC_API_KEY` | Claude Console → API Keys. Turns on Note Booster's AI variants (`/api/boost`); without it the free score still works |
-| `CLERK_SECRET_KEY` | Clerk → API Keys → Secret key. `/api/boost` uses it to look up the signed-in user's email and check their Polar plan |
-| `BOOST_PAID_ONLY`, `BOOST_DAILY_LIMIT`, `BOOST_MODEL` | Optional. Defaults: AI variants for paying users only, 30 per user per day, `claude-opus-5-5` |
 
-The secret keys (`CLERK_SECRET_KEY`, `ANTHROPIC_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY`,
+The secret keys (`CLERK_SECRET_KEY` if you add one, `SUPABASE_SERVICE_ROLE_KEY`,
 webhook secrets) must never appear in anything under `public/`.
 
 ### 4. Deploy
@@ -175,9 +172,3 @@ an idea, and check Supabase for a row whose `user_id` is your Clerk id (`user_�
 Built by [**David Tost**](https://www.linkedin.com/in/davidtost/), Founder of Sona.
 
 Logo: dark squircle, S-wave mark, indigo sparkle. The "S" is the brand letter and the wave is the *sona* (sound) it represents.
-
-## Function count
-
-Vercel's Hobby plan deploys at most 12 serverless functions (every `api/*.js` not
-starting with `_`). `api/` sits at exactly 12. Adding an endpoint means folding
-another one in, the way `/api/posthog-config` is now served by `auth-config.js`.
