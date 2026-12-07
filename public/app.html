@@ -311,6 +311,32 @@
   .dec-row .btn { margin-left:auto; }
   .dec-note { margin-top:11px; font-size:12.5px; color:var(--text-dim); min-height:17px; }
   .dec-note.err { color:#e07a7a; }
+  /* Note Booster */
+  .nb-count { font-size:12.5px; color:var(--text-dim); align-self:center; font-family:'Geist Mono',monospace; }
+  .nb-count.over { color:#e07a7a; }
+  .nb-top { display:flex; align-items:center; gap:18px; margin-bottom:16px; }
+  .nb-grade { flex:none; width:64px; height:64px; border-radius:50%; display:grid; place-items:center; font-size:22px; font-weight:600;
+    background:conic-gradient(var(--accent) calc(var(--p) * 1%), var(--border) 0); position:relative; }
+  .nb-grade::before { content:''; position:absolute; inset:5px; border-radius:50%; background:var(--bg-soft); }
+  .nb-grade b { position:relative; }
+  .nb-goals { flex:1; display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px 16px; }
+  .nb-goal { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--text-mid); }
+  .nb-goal span { width:78px; flex:none; }
+  .nb-goal .ir-bar { flex:1; }
+  .nb-check { display:flex; gap:9px; font-size:13px; line-height:1.5; margin-bottom:8px; }
+  .nb-check i { flex:none; font-style:normal; width:16px; text-align:center; }
+  .nb-check.ok { color:var(--text-dim); }
+  .nb-check.no i { color:#e0a03c; }
+  .nb-check p { color:var(--text-mid); font-size:12.5px; margin-top:2px; }
+  .nb-endings { display:flex; flex-wrap:wrap; gap:6px; }
+  .nb-var { border:1px solid var(--border); border-radius:12px; padding:14px 16px; margin-top:12px; background:var(--bg-soft); }
+  .nb-var-top { display:flex; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap; }
+  .nb-var-goal { font-size:11.5px; font-weight:600; text-transform:uppercase; letter-spacing:.5px; color:var(--accent); }
+  .nb-var-score { font-family:'Geist Mono',monospace; font-size:12px; color:var(--text-dim); margin-left:auto; }
+  .nb-var pre { white-space:pre-wrap; font:inherit; font-size:14.5px; line-height:1.6; color:var(--text); margin:0; }
+  .nb-var .nb-why { font-size:12.5px; color:var(--text-mid); margin-top:8px; line-height:1.5; }
+  .nb-var-actions { display:flex; gap:6px; margin-top:10px; }
+  @media (max-width:600px) { .nb-goals { grid-template-columns:1fr; } }
   .dec-recent { margin-top:30px; }
   .dec-recent[hidden] { display:none; }
   .dec-recent-label {
@@ -1376,6 +1402,8 @@
 <script src="/lessons.js?v=20261112a"></script>
 <script src="local-decode.js?v=20260830a"></script>
 <script src="/zeno-local.js?v=20261111a"></script>
+<script src="/note-booster.js?v=20261207a"></script>
+<script src="/note-booster-ui.js?v=20261207a" defer></script>
 <script src="/components/zeno-orbit.js?v=20261111a" defer></script>
 <style>/* New mark (logo.svg?v=2) carries its own tile, so the old frames are switched off. */.mark-img{display:block;width:100%;height:100%}:is(.logo-mark,.lm,.hm-mark,.lc-mark,.mark):has(>.mark-img){background:none!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important}.logo>.mark-img{width:24px;height:24px}</style>
 </head>
@@ -1439,6 +1467,10 @@
       <button class="nav-item" data-view="decode">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/><path d="M7 12h10"/></svg>
         Decode a post
+      </button>
+      <button class="nav-item" data-view="boost">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
+        Boost a note
       </button>
       <button class="nav-item" data-view="patterns">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
@@ -1892,6 +1924,28 @@
         </div>
       </div>
 
+
+      <div class="view" data-view="boost">
+        <div class="dec-wrap nb-wrap">
+          <h2 class="dec-h">Make this note go further</h2>
+          <p class="dec-sub">Paste a Substack note, yours or one you saved in Eden. Sona scores it against what top notes do, shows what to fix, and can write sharper variants aimed at comments, restacks, likes or subscribers.</p>
+
+          <form class="dec-form" id="nb-form">
+            <textarea id="nb-text" rows="7" placeholder="Paste the note here…" spellcheck="true" aria-label="Note text"></textarea>
+            <div class="dec-row">
+              <span class="nb-count" id="nb-count">0 characters</span>
+              <button class="btn-ghost btn" type="button" id="nb-reformat">One idea per line</button>
+              <button class="btn" type="submit" id="nb-go">Write viral variants</button>
+            </div>
+            <p class="dec-note" id="nb-note"></p>
+          </form>
+
+          <!-- Score: computed on the device, free, updates as you type. -->
+          <div class="ir" id="nb-read" hidden></div>
+
+          <div id="nb-variants" hidden></div>
+        </div>
+      </div>
 
       <div class="view" data-view="patterns">
         <div class="pat-intro" id="pat-intro">
@@ -4659,6 +4713,7 @@
       swipe:['Idea swipe','Review and save outliers'],
       settings:['Settings','Account and workspace'],
       decode:['Decode a post','Paste anything that worked'],
+      boost:['Boost a note','Score it, fix it, then write stronger versions'],
       home:['Home','Where you left off'],
       calendar:['Content calendar', (() => {
         const dated = drafts.filter(d => d.publishDate).length;
