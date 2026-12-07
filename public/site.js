@@ -2,17 +2,7 @@
  * that uses site.css. The theme itself is set by the inline bootstrap in each
  * page's <head> (before paint): a saved choice wins, otherwise dark. */
 
-// Load the one shared browser analytics client for every page using this shell.
-(function () {
-  if (document.querySelector('script[data-sona-posthog]')) return;
-  var script = document.createElement('script');
-  script.src = '/posthog.js';
-  script.defer = true;
-  script.dataset.sonaPosthog = 'true';
-  document.head.appendChild(script);
-})();
-
-// Sign-in: Sona Auth and Clerk are fetched lazily. Calls made before they
+// Sign-in: Clerk (clerk-auth.js) is fetched lazily. Calls made before they
 // arrive are queued and replayed, so every Start free / Sign in works at once.
 window.SonaAuth = window.SonaAuth || {
   _queue: [],
@@ -27,19 +17,16 @@ window.SonaAuth = window.SonaAuth || {
   window.loadAuthScripts = function () {
     if (window.__authScriptsLoaded) return;
     window.__authScriptsLoaded = true;
-    // Bump these strings whenever auth.js or clerk-auth.js changes.
-    // async = false keeps insertion order, so the Clerk layer always runs second.
-    ['auth.js?v=20261002a', 'clerk-auth.js?v=20261108a'].forEach(function (src) {
-      var s = document.createElement('script');
-      s.src = '/' + src; s.async = false;
-      document.head.appendChild(s);
-    });
+    // Bump this string whenever clerk-auth.js changes.
+    var s = document.createElement('script');
+    s.src = '/clerk-auth.js?v=20261207a';
+    document.head.appendChild(s);
   };
   var hasSession = false;
   try {
     for (var i = 0; i < localStorage.length; i++) {
       var key = localStorage.key(i);
-      if (key && ((key.indexOf('sb-') === 0 && /-auth-token$/.test(key)) || key.indexOf('clerk') !== -1)) { hasSession = true; break; }
+      if (key && key.indexOf('clerk') !== -1) { hasSession = true; break; }
     }
   } catch (e) {}
   if (hasSession) window.loadAuthScripts();

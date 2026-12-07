@@ -114,6 +114,6 @@ altogether and makes the health cron a monitor rather than a necessity.
 
 ## What's still needed for a *full product app*
 
-This covers lead capture only. A logged-in product would add: configured Supabase
-**Auth** (already scaffolded in `auth.js`), a protected `dashboard.html`, and
-per-user data tables with Row Level Security. That's the next phase when you're ready.
+Sign-in is handled by Clerk (`public/clerk-auth.js`, `public/signin.html`), and the
+signed-in studio is `public/app.html`, reading per-user tables through Row Level
+Security. See the README for setup.

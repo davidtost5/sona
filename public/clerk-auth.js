@@ -1,9 +1,8 @@
 /* Sona — Clerk authentication.
  *
- * Drop-in replacement for auth.js. Keeps the same `window.SonaAuth` surface the
- * rest of the site already calls (openLogin / openSignup / openWaitlist /
- * signOut), so index.html, app.html and resources.html need no changes beyond
- * swapping the script tag.
+ * The site's only auth layer. It owns `window.SonaAuth`, the surface the pages
+ * call (openLogin / openSignup / openWaitlist / openSettings / signOut). The
+ * Supabase Auth implementation this replaced (auth.js) has been removed.
  *
  * ── How this stays compatible with the database ──
  * Supabase is still the database, and row-level security is still the only thing
@@ -182,97 +181,8 @@
     };
   }
 
-  // ─── Age gate ───
-  // Sona is 16+ (the EU default age of digital consent; also clears COPPA's 13).
-  // Asked once per browser before the Clerk modal opens, for sign-in as well as
-  // sign-up, because "Continue with Google" on the sign-in form creates accounts
-  // too. The answer is remembered so returning users see it once per device.
-
-  var AGE_KEY = 'sona_age_16_confirmed';
-  var ageConfirmed = false;
-
-  function ageAlreadyConfirmed() {
-    if (ageConfirmed) return true;
-    try { ageConfirmed = window.localStorage.getItem(AGE_KEY) === '1'; } catch (_) {}
-    return ageConfirmed;
-  }
-
-  // Resolves true once the person ticks the box, false if they back out.
-  function confirmAge() {
-    if (ageAlreadyConfirmed()) return Promise.resolve(true);
-
-    return new Promise(function (resolve) {
-      var dark = document.documentElement.getAttribute('data-theme') === 'dark';
-      var c = {
-        bg: dark ? '#111a2e' : '#ffffff',
-        text: dark ? '#f1f5f9' : '#0f172a',
-        mid: dark ? '#94a3b8' : '#64748b',
-        accent: dark ? '#60a5fa' : '#2563eb',
-        onAccent: dark ? '#0b1120' : '#ffffff',
-        border: dark ? 'rgba(148,163,184,.2)' : 'rgba(15,23,42,.12)',
-      };
-
-      // The site's reset zeroes margins, which is what centres a modal dialog,
-      // and ::backdrop can only be styled from a stylesheet.
-      if (!document.getElementById('sona-age-style')) {
-        var st = document.createElement('style');
-        st.id = 'sona-age-style';
-        st.textContent = 'dialog.sona-age{margin:auto;}dialog.sona-age::backdrop{background:rgba(0,0,0,.5);}';
-        document.head.appendChild(st);
-      }
-
-      var dlg = document.createElement('dialog');
-      dlg.className = 'sona-age';
-      dlg.setAttribute('aria-labelledby', 'sona-age-title');
-      dlg.style.cssText = 'max-width:400px;width:calc(100% - 32px);padding:28px;border-radius:16px;' +
-        'border:1px solid ' + c.border + ';background:' + c.bg + ';color:' + c.text + ';' +
-        'font-family:inherit;box-sizing:border-box;';
-      // Static markup only; nothing user-supplied is interpolated.
-      dlg.innerHTML =
-        '<h2 id="sona-age-title" style="margin:0 0 10px;font-size:19px;font-weight:600;">Before you continue</h2>' +
-        '<p style="margin:0 0 18px;font-size:14px;line-height:1.55;color:' + c.mid + ';">' +
-          'Sona is for people aged 16 and over. Paid plans also need you to be 18, ' +
-          'or to have a parent or guardian\'s permission.</p>' +
-        '<label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.5;cursor:pointer;">' +
-          '<input type="checkbox" style="margin-top:3px;width:16px;height:16px;accent-color:' + c.accent + ';flex:none;">' +
-          '<span>I\'m 16 or older, and I agree to the <a href="/terms.html" target="_blank" rel="noopener" style="color:inherit;">Terms</a> ' +
-          'and <a href="/privacy.html" target="_blank" rel="noopener" style="color:inherit;">Privacy Policy</a>.</span>' +
-        '</label>' +
-        '<div style="display:flex;justify-content:flex-end;gap:10px;margin-top:24px;">' +
-          '<button type="button" data-act="cancel" style="padding:9px 16px;border-radius:999px;border:1px solid ' + c.border + ';' +
-            'background:transparent;color:' + c.text + ';font:inherit;font-size:14px;cursor:pointer;">Cancel</button>' +
-          '<button type="button" data-act="ok" disabled style="padding:9px 18px;border-radius:999px;border:none;' +
-            'background:' + c.accent + ';color:' + c.onAccent + ';font:inherit;font-size:14px;font-weight:600;cursor:pointer;opacity:.45;">Continue</button>' +
-        '</div>';
-
-      var box = dlg.querySelector('input');
-      var ok = dlg.querySelector('[data-act="ok"]');
-      box.addEventListener('change', function () {
-        ok.disabled = !box.checked;
-        ok.style.opacity = box.checked ? '1' : '.45';
-      });
-
-      var settled = false;
-      function finish(result) {
-        if (settled) return;
-        settled = true;
-        if (result) {
-          ageConfirmed = true;
-          try { window.localStorage.setItem(AGE_KEY, '1'); } catch (_) {}
-        }
-        if (dlg.open) dlg.close();
-        dlg.remove();
-        resolve(result);
-      }
-      ok.addEventListener('click', function () { if (box.checked) finish(true); });
-      dlg.querySelector('[data-act="cancel"]').addEventListener('click', function () { finish(false); });
-      dlg.addEventListener('close', function () { finish(false); }); // Esc
-
-      document.body.appendChild(dlg);
-      dlg.showModal();
-      box.focus();
-    });
-  }
+  // The 16+ age line is shown and recorded on signin.html, which every sign-in
+  // and sign-up now passes through.
 
   // ─── Supabase, authenticated as the Clerk user ───
 
@@ -353,7 +263,7 @@
   // Swaps the nav between signed-out and signed-in.
   //
   // This deliberately drives `.nav-right` and `.mobile-menu-cta`, the same hooks
-  // auth.js uses, rather than a data-auth convention — the site has no
+  // the old auth.js used, rather than a data-auth convention — the site has no
   // data-auth attributes anywhere, so an attribute-based version would leave a
   // signed-in person still looking at a "Sign in" button.
   function paint(user) {
@@ -400,7 +310,7 @@
         e.stopPropagation();
         window.location.href = '/app';
       });
-      // Clerk's own profile UI replaces the settings modal auth.js opened.
+      // Clerk's own profile UI is the account screen.
       navRight.querySelector('#auth-account').addEventListener('click', async function (e) {
         e.stopPropagation();
         dropdown.classList.remove('open');
@@ -424,14 +334,9 @@
     });
   }
 
-  // The waitlist is not authentication — it posts to /api/waitlist. auth.js owns
-  // a proper modal for it, and that modal is still loaded under Clerk, so hand
-  // straight over rather than substituting a worse scroll-to-form. The fallback
-  // only matters if auth.js is ever removed entirely.
+  // The waitlist is not authentication — it posts to /api/waitlist through the
+  // form on the home page, so this just takes the visitor there.
   function openWaitlist() {
-    if (previous && typeof previous.openWaitlist === 'function') {
-      return previous.openWaitlist();
-    }
     var form = document.getElementById('sub-form');
     if (form) {
       form.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -442,58 +347,38 @@
     window.location.href = '/#pricing';
   }
 
-  // Clerk's own profile UI stands in for auth.js's settings modal.
+  // Clerk's own profile UI is the account screen.
   async function openSettings() {
     var clerk = await ensureClerk();
     clerk.openUserProfile({ appearance: appearance() });
   }
 
-  // This file may sit alongside auth.js (the Supabase magic-link implementation)
-  // during the cutover. It claims window.SonaAuth immediately so the inline
-  // onclick handlers on the marketing site bind to something — but when
-  // CLERK_PUBLISHABLE_KEY is unset it hands each call straight back to the
-  // previous implementation. That keeps this branch deployable before the Clerk
-  // environment exists, instead of silently killing every login button.
-  var previous = window.SonaAuth || null;
-
-  async function clerkConfigured() {
-    var cfg = await loadConfig();
-    return Boolean(cfg.clerkPublishableKey);
-  }
-
-  // Entry points that can create an account, and so must pass the age gate
-  // under either provider.
-  var GATED = ['openLogin', 'openSignup', 'openMagic'];
-
-  // Runs `clerkFn` under Clerk, or the same-named method on the old
-  // implementation when Clerk is not configured.
-  function route(name, clerkFn) {
-    return async function () {
-      if (await clerkConfigured()) return clerkFn.apply(null, arguments);
-      if (GATED.indexOf(name) !== -1 && !(await confirmAge())) return null;
-      if (previous && typeof previous[name] === 'function') {
-        return previous[name].apply(previous, arguments);
-      }
-      console.warn('[auth] no auth provider configured for ' + name);
-      return null;
-    };
-  }
+  // Calls the page made before this file loaded (site.js queues them), replayed
+  // once the real surface is in place.
+  var queued = (window.SonaAuth && window.SonaAuth._queue) || [];
 
   window.SonaAuth = {
-    openLogin:  route('openLogin',  function () { return openSignIn(); }),
-    openSignup: route('openSignup', function () { return openSignUp(); }),
-    openMagic:  route('openMagic',  function () { return openSignIn(); }), // legacy call sites
+    openLogin:  function (afterUrl) { return openSignIn(afterUrl); },
+    openSignup: function (afterUrl) { return openSignUp(afterUrl); },
+    openMagic:  function (afterUrl) { return openSignIn(afterUrl); }, // old call sites
     openWaitlist: openWaitlist,
-    // Not called anywhere today, but auth.js exposes both — keeping the surface
-    // identical means a future call site can't break on the provider swap.
-    openSettings: route('openSettings', openSettings),
-    close: function () { return previous && previous.close ? previous.close() : undefined; },
-    signOut:    route('signOut',    signOut),
-    getUser:    route('getUser',    getUser),
+    openSettings: openSettings,
+    close: function () {},
+    signOut:    signOut,
+    getUser:    getUser,
     requireUser: requireUser,
     getSupabase: getSupabase,
     getClerk: ensureClerk, // signin.html draws its own form on Clerk's API
   };
+
+  queued.forEach(function (call) {
+    var fn = window.SonaAuth[call[0]];
+    if (typeof fn === 'function') {
+      Promise.resolve(fn.apply(null, call.slice(1))).catch(function (e) {
+        console.warn('[auth] queued ' + call[0] + ' failed', e);
+      });
+    }
+  });
 
   // ─── Boot ───
 

@@ -1,4 +1,5 @@
-// Returns the *public* Supabase config to the browser so auth.js can initialize.
+// Returns the *public* config the browser needs: the Supabase URL and anon key
+// (app.html's database client) and Clerk's publishable key (clerk-auth.js).
 // SUPABASE_ANON_KEY is designed to be exposed client-side — it's protected by
 // Row-Level-Security policies you set in the Supabase dashboard.
 //
