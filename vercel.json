@@ -42,6 +42,10 @@
       "destination": "/api/clerk-webhook.js"
     },
     {
+      "source": "/api/ingest-articles",
+      "destination": "/api/ingest.js?job=articles"
+    },
+    {
       "source": "/api/ingest",
       "destination": "/api/ingest.js"
     },
@@ -115,6 +119,54 @@
     {
       "path": "/api/health",
       "schedule": "0 18 * * *"
+    },
+    {
+      "path": "/api/ingest-articles",
+      "schedule": "15 1 * * *"
+    },
+    {
+      "path": "/api/ingest-articles",
+      "schedule": "15 3 * * *"
+    },
+    {
+      "path": "/api/ingest-articles",
+      "schedule": "15 5 * * *"
+    },
+    {
+      "path": "/api/ingest-articles",
+      "schedule": "15 7 * * *"
+    },
+    {
+      "path": "/api/ingest-articles",
+      "schedule": "15 9 * * *"
+    },
+    {
+      "path": "/api/ingest-articles",
+      "schedule": "15 11 * * *"
+    },
+    {
+      "path": "/api/ingest-articles",
+      "schedule": "15 13 * * *"
+    },
+    {
+      "path": "/api/ingest-articles",
+      "schedule": "15 15 * * *"
+    },
+    {
+      "path": "/api/ingest-articles",
+      "schedule": "15 17 * * *"
+    },
+    {
+      "path": "/api/ingest-articles",
+      "schedule": "15 19 * * *"
+    },
+    {
+      "path": "/api/ingest-articles",
+      "schedule": "15 21 * * *"
+    },
+    {
+      "path": "/api/ingest-articles",
+      "schedule": "15 23 * * *"
     }
   ],
   "redirects": [

@@ -1093,6 +1093,44 @@
   .digest-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:14px; }
   .digest-empty { color:var(--text-dim); font-size:13px; padding:16px 2px; }
 
+  /* ─── Articles: breakout Substack articles (articles.js) ─── */
+  .ar-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap:16px; align-items:start; }
+  .ar-card { display:flex; flex-direction:column; min-width:0; overflow:hidden; background:var(--bg-soft); border:1px solid var(--border); border-radius:16px; transition:border-color .2s, transform .2s; }
+  .ar-card:hover { border-color:var(--border-strong); transform:translateY(-1px); }
+  .ar-card.is-down { opacity:.55; }
+  .ar-cover { position:relative; display:block; aspect-ratio:1200/630; background:linear-gradient(135deg, var(--accent-soft), var(--surface)); overflow:hidden; }
+  .ar-cover img { width:100%; height:100%; object-fit:cover; display:block; transition:transform .4s; }
+  .ar-card:hover .ar-cover img { transform:scale(1.02); }
+  .ar-cover-fallback { position:absolute; inset:0; display:grid; place-items:center; font-size:44px; font-weight:600; color:var(--accent); }
+  .ar-paid, .ar-new { position:absolute; top:10px; padding:3px 8px; border-radius:7px; font-size:11.5px; font-weight:600; letter-spacing:.01em; backdrop-filter:blur(6px); }
+  .ar-paid { left:10px; background:rgba(15,23,42,.72); color:#fff; }
+  .ar-new { right:10px; background:var(--accent); color:#fff; }
+  .ar-body { display:flex; flex-direction:column; gap:10px; padding:16px 18px 6px; }
+  .ar-title { margin:0; font-size:17px; line-height:1.3; letter-spacing:-.2px; font-weight:600; }
+  .ar-title a { color:var(--text); text-decoration:none; }
+  .ar-title a:hover { color:var(--accent); }
+  .ar-excerpt { margin:0; font-size:14px; line-height:1.55; color:var(--text-mid); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .ar-by { display:flex; align-items:center; gap:10px; min-width:0; }
+  .ar-av { flex:none; width:30px; height:30px; border-radius:50%; background:linear-gradient(135deg,var(--accent),var(--accent-soft)) center/cover no-repeat; }
+  .ar-who { display:flex; flex-direction:column; min-width:0; line-height:1.3; }
+  .ar-who b { font-size:13.5px; font-weight:600; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ar-who span { font-size:12px; color:var(--text-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ar-stats { margin-top:2px; }
+  .ar-stats .dc-chip.topic { background:none; font:inherit; font-size:12px; cursor:pointer; }
+  .ar-stats .dc-chip.topic:hover { color:var(--text); border-color:var(--border-strong); }
+  .ar-actions { display:flex; align-items:center; gap:6px; padding:10px 12px 12px; margin-top:6px; border-top:1px solid var(--border); }
+  .ar-gap { flex:1; }
+  .ar-icon, .ar-act { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:34px; border:1px solid transparent; border-radius:9px; background:none; color:var(--text-mid); font:inherit; font-size:13px; font-weight:500; cursor:pointer; transition:color .15s, background .15s, border-color .15s; }
+  .ar-icon { width:34px; }
+  .ar-act { padding:0 10px; white-space:nowrap; border-color:var(--border); background:var(--surface); color:var(--text); }
+  .ar-icon:hover { background:var(--surface); color:var(--text); }
+  .ar-act:hover { border-color:var(--accent); color:var(--accent); }
+  .ar-icon.on { color:var(--accent); background:var(--accent-soft); }
+  .ar-icon svg, .ar-act svg { width:15px; height:15px; }
+  .ar-icon:focus-visible, .ar-act:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  #saved-grid .ar-card { break-inside:avoid; margin:0 0 16px; }
+  @media (max-width: 640px) { .ar-grid { grid-template-columns:minmax(0, 1fr); } .ar-icon, .ar-act { min-height:44px; } .ar-icon { width:44px; } }
+
   /* Digest lens bar: where the posts come from, how they're ranked, what they're about */
   .lb { display:flex; align-items:center; gap:8px; overflow-x:auto; scrollbar-width:none; padding:2px 2px 6px; margin:0 -2px 8px; }
   .lb::-webkit-scrollbar { display:none; }
@@ -1377,6 +1415,7 @@
 <script src="local-decode.js?v=20260830a"></script>
 <script src="/zeno-local.js?v=20261111a"></script>
 <script src="/components/zeno-orbit.js?v=20261111a" defer></script>
+<script src="/articles.js?v=20261207a" defer></script>
 <style>/* New mark (logo.svg?v=2) carries its own tile, so the old frames are switched off. */.mark-img{display:block;width:100%;height:100%}:is(.logo-mark,.lm,.hm-mark,.lc-mark,.mark):has(>.mark-img){background:none!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important}.logo>.mark-img{width:24px;height:24px}</style>
 </head>
 <body>
@@ -1428,6 +1467,10 @@
       <button class="nav-item" data-view="digest">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V4.5A2.5 2.5 0 0 1 6.5 2H18a2 2 0 0 1 2 2v18l-3-1.5-3 1.5-3-1.5-3 1.5-3-1.5Z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
         Digest
+      </button>
+      <button class="nav-item" data-view="articles">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 10h18"/><path d="M7 14h10M7 17.5h6"/></svg>
+        Articles<span class="pill-n" id="articles-count"></span>
       </button>
       <button class="nav-item" data-view="lists">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><circle cx="17" cy="7" r="3"/><path d="M21 21v-2a4 4 0 0 0-3-3.87"/></svg>
@@ -1660,6 +1703,25 @@
           </button>
         </div>
         <div id="digest-body"><!-- rendered by JS --></div>
+      </div>
+
+      <!-- ARTICLES: Substack articles that beat their author's average (articles.js) -->
+      <div class="view" data-view="articles">
+        <div class="lb" role="toolbar" aria-label="Rank articles">
+          <div class="lb-group" id="ar-lenses"></div>
+        </div>
+        <div class="lb lb-topics" role="toolbar" aria-label="Filter by topic">
+          <div class="lb-group" id="ar-topics"></div>
+        </div>
+        <div class="lb-status">
+          <p class="lb-note" id="ar-note" aria-live="polite"></p>
+          <button type="button" class="lb-refresh" id="ar-refresh" onclick="refreshArticles()" title="Check for new articles">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg>
+            <span id="ar-refresh-label">Refresh</span>
+          </button>
+        </div>
+        <div class="ar-grid" id="ar-grid"></div>
+        <p class="disc-disclaimer">Articles are found on Substack several times a day. Each one is measured against its own writer’s usual likes, so a small writer’s 5× counts as much as a big one’s. Titles, covers and excerpts link to the original.</p>
       </div>
 
       <!-- DRAFTS (formerly Studio) -->
@@ -2854,6 +2916,7 @@
     document.getElementById('user-av').textContent = (name[0] || '·').toUpperCase();
     await loadOutliers();
     await loadSaved();
+    if (window.SonaArticles) window.SonaArticles.load(true); // async; renders itself
     await loadWorkspaceSettings();
     await loadDrafts();
     await loadStyleGuide();
@@ -4145,9 +4208,11 @@
     const savedItems = SEED_IDEAS.filter(i => saved.has(i.id));
     const items = savedItems.filter(matchesSearch);
     const savedLessons = LX.lessons.filter(l => saved.has(l.id) && lxMatches(l));
-    if (savedItems.length === 0 && !LX.lessons.some(l => saved.has(l.id))) { empty.style.display = 'flex'; grid.innerHTML = ''; return; }
+    // Saved articles live in articles.js; they show here without search.
+    const savedArticles = (window.SonaArticles && !searchTerm) ? window.SonaArticles.savedCards() : '';
+    if (savedItems.length === 0 && !LX.lessons.some(l => saved.has(l.id)) && !savedArticles) { empty.style.display = 'flex'; grid.innerHTML = ''; return; }
     empty.style.display = 'none';
-    if (items.length === 0 && savedLessons.length === 0) {
+    if (items.length === 0 && savedLessons.length === 0 && !savedArticles) {
       grid.innerHTML = `
         <div class="empty-search" style="grid-column:1/-1">
           No saved ideas match <b>“${escapeHtml(searchTerm)}”</b>.
@@ -4155,7 +4220,7 @@
         </div>`;
       return;
     }
-    grid.innerHTML = savedLessons.map(l => lessonCard(l, { removeLabel: true })).join('') + items.map(i => ideaCard(i, { search: true, removeLabel: true })).join('');
+    grid.innerHTML = savedLessons.map(l => lessonCard(l, { removeLabel: true })).join('') + savedArticles + items.map(i => ideaCard(i, { search: true, removeLabel: true })).join('');
   }
 
   window.toggleSave = async function(ideaId, btn) {
@@ -4647,6 +4712,7 @@
       library:['Library', 'Everything you\'ve kept, in one place'],
       discover:['Discover','Lessons from Greek and Roman philosophers'],
       digest:['Digest', 'Breakout posts, ranked and filtered your way'],
+      articles:['Articles', 'Substack articles beating their writer’s average'],
       studio:['Drafts', drafts.length ? `${drafts.length} draft${drafts.length===1?'':'s'}` : 'Start a draft'],
       lists:['My lists', lists.length ? `${lists.length} list${lists.length===1?'':'s'}` : 'No lists'],
       scripts:['Scripts','Three formats from your product and audience'],
@@ -4677,6 +4743,7 @@
     if (v === 'library') renderLibrary();
     if (v === 'calendar') renderCalendar();
     if (v === 'home' && window.sonaHome) window.sonaHome.refresh();
+    if (v === 'articles' && window.SonaArticles) window.SonaArticles.show();
   };
 
   function renderSwipe() {

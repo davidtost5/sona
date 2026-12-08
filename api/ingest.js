@@ -29,6 +29,7 @@
 // INGEST_HANDLES / INGEST_SUBSTACKS configure the daily run.
 
 import { supabase } from './_supabase.js';
+import { runArticles } from './_articles.js';
 
 const RSS = 'https://www.youtube.com/feeds/videos.xml?channel_id=';
 const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36';
@@ -196,6 +197,10 @@ async function collectSubstack(pub, minMultiple) {
 }
 
 export default async function handler(req, res) {
+  // Articles feed (/api/ingest-articles → ?job=articles). Its own slice of
+  // work, run from several daily crons; see api/_articles.js.
+  if ((req.query && req.query.job) === 'articles') return articlesJob(req, res);
+
   // Eight channels publish a few videos a day between them, and a video only
   // becomes an outlier once it beats its channel's median — which takes days.
   // Genuine daily turnover is a function of how many creators are watched, so
@@ -369,4 +374,26 @@ export default async function handler(req, res) {
   }
 
   return res.status(200).json({ written: rows.length, pruned, mode, minMultiple, failed });
+}
+
+// Same authorisation as the main run: a Vercel Cron bearer, or a POST with the
+// admin key. Anything else is refused, since this job only writes.
+async function articlesJob(req, res) {
+  const cronSecret = process.env.CRON_SECRET;
+  const isCron = Boolean(cronSecret && req.headers.authorization === `Bearer ${cronSecret}`);
+  const adminKey = process.env.ADMIN_KEY;
+  const isAdmin = Boolean(req.method === 'POST' && adminKey && req.headers['x-admin-key'] === adminKey);
+  if (!isCron && !isAdmin) {
+    const looksLikeCron = Boolean(req.headers['x-vercel-cron-schedule'] || /^vercel-cron\//.test(String(req.headers['user-agent'] || '')));
+    return res.status(looksLikeCron ? 500 : 401).json({ error: looksLikeCron ? 'Scheduled run not authorised (check CRON_SECRET)' : 'Unauthorized' });
+  }
+  if (!supabase) return res.status(503).json({ error: 'Database not configured' });
+  try {
+    const stats = await runArticles({ supabase });
+    return res.status(200).json(stats);
+  } catch (e) {
+    // Most likely cause on a first deploy: migration-articles.sql not run yet.
+    console.error('[Ingest articles]', e.message);
+    return res.status(500).json({ error: e.message, hint: 'Has migration-articles.sql been run in Supabase?' });
+  }
 }
