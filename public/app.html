@@ -368,15 +368,20 @@
      "Search the feed" action both still drive it. */
   .search[hidden] { display: none !important; }
 
+  .side-new { display:flex; align-items:center; gap:4px; margin-bottom:8px; }
   .cmd-trigger {
-    display:flex; align-items:center; gap:9px; width:100%; cursor:pointer;
-    padding:10px 12px; margin-bottom:6px; border-radius:100px;
-    background:var(--surface); border:1px solid var(--border);
-    font-family:inherit; font-size:13px; color:var(--text-mid);
-    transition:border-color .18s ease, color .18s ease;
+    display:flex; align-items:center; gap:10px; flex:1; min-width:0; cursor:pointer;
+    min-height:38px; padding:0 10px; border-radius:9px;
+    background:transparent; border:0;
+    font-family:inherit; font-size:14px; font-weight:500; color:var(--text);
+    transition:background .15s ease, color .15s ease;
   }
-  .cmd-trigger:hover { border-color:var(--border-strong); color:var(--text); }
-  .cmd-trigger svg { width:15px; height:15px; flex-shrink:0; }
+  .cmd-trigger:hover { background:var(--surface); }
+  .side-search { display:grid; place-items:center; flex:none; width:38px; height:38px; border:0; border-radius:9px; background:transparent; color:var(--text-mid); cursor:pointer; transition:background .15s ease, color .15s ease; }
+  .side-search:hover { background:var(--surface); color:var(--text); }
+  .side-search svg { width:17px; height:17px; }
+  .side-search:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .cmd-trigger svg { width:17px; height:17px; flex-shrink:0; }
   .cmd-trigger .kbd { margin-left:auto; }
   .cmd-trigger:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 
@@ -632,6 +637,63 @@
   .hm-mark svg { width:100%; height:100%; display:block; }
   .hm-head h2 { font-size:28px; font-weight:600; letter-spacing:-.8px; }
   .hm-sec { font-size:15px; font-weight:600; margin:30px 0 12px; }
+  /* ─── Home: greeting and lists ─── */
+  .hm-hello, .hm-lists { max-width: 720px; margin-left: auto; margin-right: auto; }
+  .hm-hello { display:flex; align-items:center; gap:14px; padding:6px 0 26px; }
+  .hm-hello-mark { display:grid; place-items:center; width:44px; height:44px; flex:none; border-radius:12px; background:var(--surface); box-shadow:0 0 0 1px var(--border), var(--shadow-sm); }
+  .hm-hello h1 { flex:1; min-width:0; font-size:clamp(26px, 3.4vw, 34px); line-height:1.1; letter-spacing:-.035em; font-weight:600; }
+  .hm-gear { display:grid; place-items:center; width:40px; height:40px; flex:none; border:0; border-radius:10px; background:none; color:var(--text-dim); cursor:pointer; }
+  .hm-gear:hover { color:var(--text); background:var(--surface); }
+  .hm-gear svg { width:20px; height:20px; }
+  .hm-lists { padding-bottom:30px; margin-bottom:26px; border-bottom:1px solid var(--border); }
+  .hm-lists-top { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
+  .hm-lists-top h2 { font-size:15px; font-weight:600; letter-spacing:-.01em; }
+  .hm-lists-acts { display:flex; gap:4px; }
+  .hm-act { display:inline-flex; align-items:center; gap:7px; min-height:36px; padding:0 10px; border:0; border-radius:9px; background:none; color:var(--text-mid); font:inherit; font-size:13.5px; font-weight:500; cursor:pointer; }
+  .hm-act:hover { color:var(--text); background:var(--surface); }
+  .hm-act svg { width:16px; height:16px; }
+  .hm-lists-bar { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .hm-tabs { display:flex; align-items:center; gap:4px; min-width:0; overflow-x:auto; scrollbar-width:none; padding:2px; }
+  .hm-tabs::-webkit-scrollbar { display:none; }
+  .hm-tab { flex:none; min-height:38px; padding:0 14px; border:0; border-radius:10px; background:none; color:var(--text-mid); font:inherit; font-size:14px; font-weight:500; white-space:nowrap; cursor:pointer; }
+  .hm-tab:hover { color:var(--text); }
+  .hm-tab[aria-selected="true"] { background:var(--surface); color:var(--text); box-shadow:0 0 0 1px var(--border-strong), var(--shadow-sm); }
+  .hm-tab.new { display:inline-flex; align-items:center; gap:6px; color:var(--text-dim); }
+  .hm-tab.new svg { width:14px; height:14px; }
+  .hm-tab:focus-visible, .hm-act:focus-visible, .hm-gear:focus-visible, .hm-sort-btn:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .hm-sort { position:relative; flex:none; }
+  .hm-sort-btn { display:inline-flex; align-items:center; gap:8px; min-height:38px; padding:0 12px; border:0; border-radius:10px; background:var(--bg-soft); box-shadow:0 0 0 1px var(--border); color:var(--text); font:inherit; font-size:13.5px; font-weight:500; cursor:pointer; white-space:nowrap; }
+  .hm-sort-btn svg { width:16px; height:16px; color:var(--text-dim); }
+  .hm-sort-btn .hm-caret { width:14px; height:14px; }
+  .hm-sort-menu { position:absolute; right:0; top:calc(100% + 6px); z-index:30; display:grid; gap:10px; min-width:210px; padding:12px; border-radius:12px; background:var(--surface); box-shadow:0 0 0 1px var(--border), 0 12px 32px -12px rgba(15,23,42,.35); }
+  .hm-sort-menu[hidden] { display:none; }
+  .hm-sort-menu fieldset { border:0; margin:0; padding:0; display:grid; gap:2px; }
+  .hm-sort-menu legend { padding:0 6px 4px; font-size:12px; font-weight:600; color:var(--text-dim); }
+  .hm-sort-menu label { display:flex; align-items:center; gap:8px; min-height:34px; padding:0 6px; border-radius:7px; font-size:13.5px; color:var(--text); cursor:pointer; }
+  .hm-sort-menu label:hover { background:var(--bg-soft); }
+  .hm-sort-menu input { accent-color:var(--accent); }
+  .hm-list-posts { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(240px, 1fr); gap:12px; margin-top:14px; overflow-x:auto; scrollbar-width:thin; padding-bottom:4px; }
+  .hm-post { display:flex; flex-direction:column; gap:10px; min-height:168px; padding:14px; border-radius:14px; background:var(--bg-soft); border:1px solid var(--border); text-align:left; font:inherit; color:inherit; cursor:pointer; transition:border-color .15s; }
+  .hm-post:hover { border-color:var(--border-strong); }
+  .hm-post:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .hm-post-who { display:flex; align-items:center; gap:9px; min-width:0; }
+  .hm-post-av { width:28px; height:28px; flex:none; border-radius:50%; background:var(--accent-soft) center/cover no-repeat; }
+  .hm-post-who b { font-size:13.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .hm-post-who .dc-plat { margin-left:auto; }
+  .hm-post-text { font-size:14px; line-height:1.5; color:var(--text); display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }
+  .hm-post-meta { margin-top:auto; display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--text-dim); }
+  .hm-post-meta .dc-mult { font-size:12px; }
+  .hm-empty { margin-top:14px; padding:22px; border-radius:14px; border:1px dashed var(--border-strong); text-align:center; color:var(--text-mid); font-size:14px; line-height:1.55; }
+  .hm-empty .hm-avs { display:flex; justify-content:center; margin-bottom:10px; }
+  .hm-empty .hm-avs span { width:30px; height:30px; margin-left:-6px; border-radius:50%; border:2px solid var(--bg); background:var(--accent-soft) center/cover no-repeat; }
+  .hm-empty button { margin-top:10px; }
+  @media (max-width: 640px) {
+    .hm-lists-bar { flex-direction:column; align-items:stretch; }
+    .hm-sort-btn { width:100%; justify-content:space-between; min-height:44px; }
+    .hm-tab, .hm-act { min-height:44px; }
+    .hm-list-posts { grid-auto-columns:82%; }
+  }
+
   .hm-recents {
     display:grid; grid-template-columns:minmax(240px,340px) 1fr;
     border:1px solid var(--border); border-radius:16px; overflow:hidden; background:var(--bg-soft);
@@ -711,7 +773,7 @@
   .nav { display:flex; flex-direction:column; gap:2px; }
   .nav-item { display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:7px; cursor:pointer; font-size:13px; color:var(--text-mid); transition:background .15s, color .15s; user-select:none; border:0; background:transparent; font-family:inherit; text-align:left; width:100%; }
   .nav-item:hover { color:var(--text); background:var(--surface); }
-  .nav-item.active { background:var(--surface); color:var(--text); font-weight:500; box-shadow:var(--shadow-sm); }
+  .nav-item.active { background:var(--surface); color:var(--text); font-weight:500; box-shadow:0 0 0 1px var(--border), var(--shadow-sm); }
   .nav-item svg { width:15px; height:15px; flex-shrink:0; opacity:.85; }
   .nav-item .pill-n { margin-left:auto; font-family:'Geist Mono',monospace; font-size:12px; color:var(--text-dim); }
   .nav-item .pill-n:empty, .nav-item .pill-n[data-zero='1'] { display:none; }
@@ -1409,6 +1471,89 @@
   .field label small { font-size:12px; font-weight:400; color:var(--text-dim); margin-left:4px; }
   .chip[hidden] { display:none; }
   .pb-clean svg, .creator-stats svg { width:13px; height:13px; vertical-align:-2px; margin-right:3px; }
+
+  /* ═══ Soft keys: one control language for the whole studio ═══
+     A soft grey room with whiter panels. Every control is quiet at rest,
+     takes a light fill on hover, and becomes a raised white key when it is
+     the selected one: elevation says "this is on". Colour is kept for data
+     (multiples), live state and focus. Neutral greys replace the old slate. */
+  :root {
+    --bg:#f3f3f2; --bg-soft:#fafaf9; --surface:#ffffff;
+    --border:#e4e4e1; --border-strong:#d3d3cf;
+    --text:#1c1c1e; --text-mid:#4f4f55; --text-dim:#6b6b70;
+    --key-top:#2f2f31; --key-bot:#19191b; --key-ink:#fff; --hx-box:#ececea;
+    --shadow-sm:0 1px 2px rgba(17,17,17,.06);
+    --hover:#e9e9e7; --chip:#ebebe9;
+    --raise:0 0 0 1px var(--border-strong), 0 1px 2px rgba(17,17,17,.08), 0 3px 8px -4px rgba(17,17,17,.10);
+    --r-key:12px;
+  }
+  html[data-theme="dark"] {
+    --bg:#141414; --bg-soft:#1b1b1b; --surface:#262626;
+    --border:#2a2a2a; --border-strong:#3b3b3b;
+    --text:#f4f4f5; --text-mid:#c9c9cd; --text-dim:#9b9ba1;
+    --key-top:#ffffff; --key-bot:#e6e6e6; --key-ink:#141414; --hx-box:#1f1f1f;
+    --shadow-sm:0 1px 2px rgba(0,0,0,.5);
+    --hover:#222222; --chip:#232323;
+    --raise:0 0 0 1px var(--border-strong), 0 1px 2px rgba(0,0,0,.5);
+  }
+
+  /* The room: one soft light falling from the top left. */
+  .main { background:radial-gradient(1100px 540px at 16% -14%, rgba(255,255,255,.9), rgba(255,255,255,0) 62%), var(--bg); }
+  html[data-theme="dark"] .main { background:radial-gradient(1100px 540px at 16% -14%, rgba(255,255,255,.04), rgba(255,255,255,0) 62%), var(--bg); }
+  .topbar { border-bottom-color:transparent; }
+
+  /* Sidebar: same room, bigger rows, the current page is a raised key. */
+  @media (min-width: 881px) { .side { background:var(--bg); padding:16px 12px; } }
+  @media (max-width: 880px) { .side { background:var(--bg); } }
+  @media (min-width: 769px) { .nav-item { min-height:38px; padding:0 10px; gap:11px; font-size:14px; } }
+  .nav-item { border-radius:var(--r-key); color:var(--text-mid); }
+  .nav-item svg { width:18px; height:18px; opacity:1; stroke-width:1.7; }
+  .nav-item:hover { background:var(--hover); color:var(--text); }
+  .nav-item.active { background:var(--surface); color:var(--text); font-weight:500; box-shadow:var(--raise); }
+  .section-label { font-size:12.5px; padding:0 10px; }
+  .cmd-trigger:hover, .side-search:hover { background:var(--hover); }
+
+  /* Main actions: a solid key. Secondary: a raised white key. */
+  .btn { min-height:40px; padding:0 18px; justify-content:center; border-radius:var(--r-key); box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 1px 2px rgba(0,0,0,.18), 0 2px 6px -2px rgba(0,0,0,.16); }
+  .btn:hover { transform:none; filter:brightness(1.12); }
+  .btn:active { filter:brightness(.96); }
+  html[data-theme="dark"] .btn:hover { filter:brightness(.95); }
+  .btn-ghost { background:var(--surface); color:var(--text); border:0; box-shadow:var(--raise); }
+  .btn-ghost:hover { background:var(--surface); filter:none; box-shadow:0 0 0 1px var(--text-dim), 0 1px 2px rgba(17,17,17,.08); }
+
+  /* Chips, filters and tabs: quiet, hover fill, raised when selected. */
+  .filter, .list-chip { display:inline-flex; align-items:center; gap:6px; min-height:34px; padding:0 13px; border:1px solid transparent; border-radius:11px; background:transparent; color:var(--text-mid); font-size:13px; font-weight:500; }
+  .list-chip { min-height:38px; padding:0 14px; font-size:14px; }
+  .filter:hover, .list-chip:hover { background:var(--hover); color:var(--text); border-color:transparent; }
+  .filter.active, .filter[aria-pressed="true"], .list-chip.active { background:var(--surface); color:var(--text); border-color:transparent; box-shadow:var(--raise); }
+  .list-chip.new { border:1px dashed var(--border-strong); background:none; color:var(--text-dim); }
+  .sort-tabs { background:var(--chip); border:0; border-radius:var(--r-key); padding:3px; }
+  .sort-tab { min-height:32px; border-radius:9px; font-size:13px; font-weight:500; }
+  .sort-tab.active { background:var(--surface); box-shadow:0 0 0 1px var(--border), 0 1px 2px rgba(17,17,17,.08); }
+  .time-select { border-radius:var(--r-key); }
+
+  /* Digest lens bar and Home lists, same rules. */
+  .lb-btn { border-color:var(--border); background:transparent; }
+  .lb-btn:hover { background:var(--hover); border-color:var(--border); }
+  .lb-btn[aria-pressed="true"] { background:var(--surface); border-color:transparent; color:var(--text); box-shadow:var(--raise); }
+  .lb-scope select, .hm-sort-btn, .lb-refresh { background:var(--chip); border:0; box-shadow:none; border-radius:var(--r-key); }
+  .lb-scope select:hover, .hm-sort-btn:hover, .lb-refresh:hover { background:var(--hover); }
+  .hm-tab { border-radius:var(--r-key); }
+  .hm-tab:hover { background:var(--hover); }
+  .hm-tab[aria-selected="true"] { box-shadow:var(--raise); }
+  .hm-act:hover, .hm-gear:hover { background:var(--hover); }
+
+  /* Card buttons: soft keys that lift on hover; Saved keeps its blue. */
+  .disc-action { border-radius:10px; }
+  .dc-actions .disc-action { min-height:38px; border-radius:11px; }
+  .dc-actions .disc-action:not(.saved) { background:var(--chip); border-color:transparent; color:var(--text); }
+  .dc-actions .disc-action:not(.saved):hover { background:var(--surface); border-color:transparent; color:var(--text); box-shadow:var(--raise); }
+  .disc-card { border-radius:18px; box-shadow:0 1px 2px rgba(17,17,17,.04); }
+  .disc-card:hover { transform:none; }
+
+  /* One focus ring for every key. */
+  :is(.btn, .filter, .list-chip, .sort-tab, .nav-item, .disc-action, .lb-btn, .hm-tab, .hm-act, .hm-sort-btn, .cmd-trigger, .side-search):focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  @media (prefers-reduced-motion: reduce) { .btn, .nav-item, .filter { transition:none; } }
 </style>
 <script src="/posthog.js" defer></script>
 <script src="/lessons.js?v=20261112a"></script>
@@ -1441,11 +1586,15 @@
     <!-- One entry point for creating and finding, rather than a search field
          that only filters the feed. Opens the command palette; the old inline
          feed filter still runs, reachable as a "Search the feed" action. -->
-    <button type="button" class="cmd-trigger" id="cmd-trigger" aria-label="Create or search">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
-      <span>Create or search</span>
-      <span class="kbd">⌘K</span>
-    </button>
+    <div class="side-new">
+      <button type="button" class="cmd-trigger" id="cmd-trigger" aria-label="New: create a draft, list or idea" title="Create something (⌘K)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+        <span>New</span>
+      </button>
+      <button type="button" class="side-search" id="side-search" aria-label="Search Sona" title="Search (⌘K)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      </button>
+    </div>
     <label class="search" id="search-box" hidden>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
       <input type="search" id="search-input" placeholder="Find ideas" autocomplete="off" spellcheck="false">
@@ -1605,6 +1754,53 @@
            Sona opened straight into Discover, so nothing said "here's where you
            were". One greeting, four ways in, and what you touched last. -->
       <div class="view active" data-view="home">
+        <header class="hm-hello">
+          <span class="hm-hello-mark" aria-hidden="true"><img class="mark-img" src="/logo.svg?v=2" alt="" width="28" height="28"></span>
+          <h1 id="hm-hello">Good to have you here</h1>
+          <button type="button" class="hm-gear" onclick="switchView('settings')" aria-label="Settings" title="Settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </header>
+
+        <section class="hm-lists" aria-labelledby="hm-lists-h">
+          <div class="hm-lists-top">
+            <h2 id="hm-lists-h">Your lists</h2>
+            <div class="hm-lists-acts">
+              <button type="button" class="hm-act" onclick="openAddCreators()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M3 21v-1a6 6 0 0 1 9.5-4.9M18 15v6M15 18h6"/></svg>
+                Add creators
+              </button>
+              <button type="button" class="hm-act" onclick="switchView('lists')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>
+                All lists
+              </button>
+            </div>
+          </div>
+          <div class="hm-lists-bar">
+            <div class="hm-tabs" id="hm-list-tabs" role="tablist" aria-label="Your lists"></div>
+            <div class="hm-sort">
+              <button type="button" class="hm-sort-btn" id="hm-sort-btn" aria-haspopup="true" aria-expanded="false" aria-controls="hm-sort-menu">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+                <span id="hm-sort-label">Recent, all time</span>
+                <svg class="hm-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div class="hm-sort-menu" id="hm-sort-menu" hidden>
+                <fieldset><legend>Sort by</legend>
+                  <label><input type="radio" name="hm-sort" value="recent" checked> Most recent</label>
+                  <label><input type="radio" name="hm-sort" value="outlier"> Biggest jump</label>
+                  <label><input type="radio" name="hm-sort" value="reach"> Most reach</label>
+                </fieldset>
+                <fieldset><legend>From</legend>
+                  <label><input type="radio" name="hm-time" value="all" checked> All time</label>
+                  <label><input type="radio" name="hm-time" value="7"> Last 7 days</label>
+                  <label><input type="radio" name="hm-time" value="30"> Last 30 days</label>
+                </fieldset>
+              </div>
+            </div>
+          </div>
+          <div class="hm-list-posts" id="hm-list-posts"></div>
+        </section>
+
         <!-- Home: Zeno's research desk. One question line, a pulse of the feed
              Zeno reads from, four research questions to start with, and the next
              setup step. Answers come back as notes with numbered sources. -->
@@ -3311,7 +3507,7 @@
   function defaultLists() {
     return [
       { id:'l_top',      name:'Top Creators', creatorIds:[], customCreators:[], createdAt:Date.now() },
-      { id:'l_creators', name:'creators',     creatorIds:[], customCreators:[], createdAt:Date.now()+1 },
+      { id:'l_creators', name:'Following',    creatorIds:[], customCreators:[], createdAt:Date.now()+1 },
     ];
   }
   function customFromRow(c) {
@@ -3391,7 +3587,89 @@
     }
     return null;
   }
+  // ─── Home: your lists ───
+  // The posts in the feed from the creators on the chosen list. Creators and
+  // posts are matched on their handle (the part before " · Platform") or name.
+  let hmSort = 'recent', hmTime = 'all';
+  const hmNorm = (v) => String(v || '').toLowerCase().split('·')[0].replace(/[^a-z0-9]/g, '');
+  function hmListPosts(list) {
+    const ids = [...(list.creatorIds || []), ...(list.customCreators || []).map(c => c.id)];
+    const creators = ids.map(getCreatorById).filter(Boolean);
+    const keys = new Set(creators.flatMap(c => [hmNorm(c.handle), hmNorm(c.name)]).filter(Boolean));
+    let posts = SEED_IDEAS.filter(i => !hiddenPosts.has(i.id) && (keys.has(hmNorm(i.handle)) || keys.has(hmNorm(i.name))));
+    if (hmTime !== 'all') {
+      const since = Date.now() - Number(hmTime) * 864e5;
+      posts = posts.filter(i => i.captured && new Date(i.captured).getTime() >= since);
+    }
+    if (hmSort === 'outlier') posts.sort((a, b) => multOf(b) - multOf(a));
+    else if (hmSort === 'reach') posts.sort((a, b) => viewsOf(b) - viewsOf(a));
+    else posts.sort((a, b) => (Date.parse(b.captured || 0) || 0) - (Date.parse(a.captured || 0) || 0) || multOf(b) - multOf(a));
+    return { creators, posts };
+  }
+  function hmPostCard(i) {
+    const plat = platformOf(i.handle);
+    const logo = plat ? `<span class="dc-plat ${plat.cls}" role="img" aria-label="${plat.name}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${plat.path}"/></svg></span>` : '';
+    const mult = multOf(i);
+    const when = i.captured ? relAge(Date.parse(i.captured)) : '';
+    const hook = splitHook(i.text)[0] || String(i.text || '');
+    return `<button type="button" class="hm-post" onclick="openDecoder('${escapeHtml(i.id)}')" title="See how this post is built">
+      <span class="hm-post-who"><span class="hm-post-av" style="background-image:url('${escapeHtml(i.av)}')"></span><b>${escapeHtml(i.name)}</b>${logo}</span>
+      <span class="hm-post-text">${escapeHtml(hook)}</span>
+      <span class="hm-post-meta">${mult ? `<span class="dc-mult ${mult >= 10 ? 'hi' : mult >= 5 ? 'mid' : ''}"><b>${mult}×</b> their average</span>` : ''}${when ? `<span>${escapeHtml(when)}</span>` : ''}</span>
+    </button>`;
+  }
+  function renderHomeLists() {
+    const tabs = document.getElementById('hm-list-tabs');
+    const box = document.getElementById('hm-list-posts');
+    if (!tabs || !box || !lists.length) return;
+    const active = getActiveList();
+    tabs.innerHTML = lists.map(l => `<button type="button" class="hm-tab" role="tab" data-hm-list="${escapeHtml(l.id)}" aria-selected="${l.id === active.id}">${escapeHtml(l.name)}</button>`).join('')
+      + `<button type="button" class="hm-tab new" id="hm-new-list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New list</button>`;
+    const sortName = { recent: 'Recent', outlier: 'Biggest jump', reach: 'Most reach' }[hmSort];
+    const timeName = { all: 'all time', 7: 'last 7 days', 30: 'last 30 days' }[hmTime];
+    document.getElementById('hm-sort-label').textContent = `${sortName}, ${timeName}`;
+    const { creators, posts } = hmListPosts(active);
+    if (!creators.length) {
+      box.className = '';
+      box.innerHTML = `<div class="hm-empty">Add the creators you learn from, and their posts that beat their own average show up here.<br><button type="button" class="btn" onclick="openAddCreators()">Add creators</button></div>`;
+      return;
+    }
+    if (!posts.length) {
+      const avs = creators.slice(0, 5).map(c => `<span style="background-image:url('${escapeHtml(c.av)}')"></span>`).join('');
+      box.className = '';
+      box.innerHTML = `<div class="hm-empty"><div class="hm-avs" aria-hidden="true">${avs}</div>${hmTime === 'all'
+        ? `None of these ${creators.length} creators have posts in the feed yet. New posts are added every day.`
+        : 'Nothing from these creators in this period. Try all time.'}</div>`;
+      return;
+    }
+    box.className = 'hm-list-posts';
+    box.innerHTML = posts.slice(0, 12).map(hmPostCard).join('');
+  }
+  (function initHomeLists() {
+    const tabs = document.getElementById('hm-list-tabs');
+    if (!tabs) return;
+    tabs.addEventListener('click', (e) => {
+      if (e.target.closest('#hm-new-list')) { createNewList(); return; }
+      const t = e.target.closest('[data-hm-list]');
+      if (!t) return;
+      activeListId = t.dataset.hmList;
+      renderLists();
+    });
+    const btn = document.getElementById('hm-sort-btn');
+    const menu = document.getElementById('hm-sort-menu');
+    const close = () => { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
+    btn.addEventListener('click', () => { const open = menu.hidden; menu.hidden = !open; btn.setAttribute('aria-expanded', String(open)); if (open) { const c = menu.querySelector('input:checked'); if (c) c.focus(); } });
+    menu.addEventListener('change', (e) => {
+      if (e.target.name === 'hm-sort') hmSort = e.target.value;
+      if (e.target.name === 'hm-time') hmTime = e.target.value;
+      renderHomeLists();
+    });
+    document.addEventListener('click', (e) => { if (!menu.hidden && !e.target.closest('.hm-sort')) close(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { close(); btn.focus(); } });
+  })();
+
   function renderLists() {
+    renderHomeLists();
     document.getElementById('lists-count').textContent = lists.length;
     // Chips
     const chipsEl = document.getElementById('lists-chips');
@@ -4455,6 +4733,7 @@
       await loadOutliers();
       _pctCache = null;
       renderDigest();
+      renderHomeLists();
       const added = SEED_IDEAS.filter(i => !before.has(i.id)).length;
       label.textContent = added ? `${added} new` : 'Up to date';
     } catch (_) {
@@ -5289,6 +5568,8 @@
     if (!trigger || !back || !inp) return;
 
     trigger.addEventListener('click', cmdOpen);
+    const findBtn = document.getElementById('side-search');
+    if (findBtn) findBtn.addEventListener('click', cmdOpen);
     back.addEventListener('click', e => { if (e.target === back) cmdClose(); });
     inp.addEventListener('input', () => { cmdIdx = 0; cmdRender(inp.value); });
     inp.addEventListener('keydown', e => {
@@ -5445,7 +5726,13 @@
     if (!el) return;
     const full = (typeof workspaceSettings !== 'undefined' && workspaceSettings.fullName) || '';
     const first = full.trim().split(/\s+/)[0];
-    el.textContent = first ? 'What should we look into, ' + first + '?' : 'What should we look into?';
+    el.textContent = 'What should we look into?';
+    const hello = document.getElementById('hm-hello');
+    if (hello) {
+      const h = new Date().getHours();
+      const part = h < 5 ? 'Up late' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+      hello.textContent = first ? `${part}, ${first}` : part;
+    }
   }
   greet();
 
